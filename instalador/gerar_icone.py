@@ -1,4 +1,4 @@
-"""Gera instalador/entrenos.ico: coração azul-noite com um coração coral dentro.
+"""Gera instalador/entrenos.ico: o laço de duas linhas (a dela e a sua) sobre o verde.
 
 Só para construir o instalador (precisa do Pillow; o app não usa). O .ico fica guardado no
 projeto, então só é preciso rodar de novo para mudar o desenho:
@@ -18,51 +18,56 @@ import math
 import os
 import struct
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageDraw
 
-AZUL_NOITE = (0x3D, 0x5A, 0x80, 255)     # primária da interface (DESIGN.md, seção 16)
-CORAL = (0xE0, 0x7A, 0x5F, 255)          # destaque da interface
+FOLHA = (0x17, 0x40, 0x2F, 255)          # verde da interface (DESIGN.md, seção 16)
+ROSA = (0xF2, 0x78, 0x9F, 255)           # a linha dela
+AMARELO = (0xF4, 0xC6, 0x3D, 255)        # a sua linha
 TAMANHOS = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 GRANDE = 1024                            # desenha nesta escala e reduz
 PASTA = os.path.dirname(os.path.abspath(__file__))
 DESTINO = os.path.join(PASTA, "entrenos.ico")
 
 
-def _contorno_coracao(cx: float, cy: float, largura: float, pontos: int = 720) -> list[tuple[float, float]]:
-    """Curva clássica do coração, com largura `largura` e o centro da caixa em (cx, cy)."""
-    brutos = []
-    for i in range(pontos):
-        t = 2 * math.pi * i / pontos
-        x = 16 * math.sin(t) ** 3
-        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        brutos.append((x, -y))                       # na tela o y cresce para baixo
-    xs = [p[0] for p in brutos]
-    ys = [p[1] for p in brutos]
-    escala = largura / (max(xs) - min(xs))
-    meio_x, meio_y = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-    return [(cx + (x - meio_x) * escala, cy + (y - meio_y) * escala) for x, y in brutos]
+def _bezier(p0, p1, p2, p3, n: int = 90) -> list[tuple[float, float]]:
+    return [tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d
+                  for a, b, c, d in zip(p0, p1, p2, p3)) for t in (i / n for i in range(n + 1))]
 
 
-def _mascara(contorno: list[tuple[float, float]]) -> Image.Image:
-    m = Image.new("L", (GRANDE, GRANDE), 0)
-    ImageDraw.Draw(m).polygon(contorno, fill=255)
-    return m
+def _arco(cx: float, de: float, ate: float, n: int = 160) -> list[tuple[float, float]]:
+    """Arco de raio 11 em (cx, 20), em graus (na tela o y cresce para baixo)."""
+    angulos = (math.radians(de + (ate - de) * i / n) for i in range(n + 1))
+    return [(cx + 11 * math.cos(a), 20 + 11 * math.sin(a)) for a in angulos]
 
 
-def desenhar(tamanho: int) -> Image.Image:
-    """O ícone em `tamanho` x `tamanho`, RGBA com fundo transparente."""
+# As duas linhas do laço, na mesma grade de 64 x 40 de web/icones/laco-claro.svg.
+LINHA_DELA = (_bezier((4, 14), (11, 14), (15, 9), (25, 9)) + _arco(25, -90, 90)
+              + _bezier((25, 31), (15, 31), (11, 26), (4, 26)))
+LINHA_SUA = [(64 - x, y) for x, y in LINHA_DELA]
+
+
+def desenhar(tamanho: int, *, fundo_inteiro: bool = False, largura_laco: float = 0.80) -> Image.Image:
+    """O laço de duas linhas sobre o verde, em `tamanho` x `tamanho`. `fundo_inteiro`: sem cantos
+    arredondados nem transparência (iPhone e ícones "maskable", que o sistema recorta)."""
     s = GRANDE
-    # Nos tamanhos pequenos o coração de dentro fica maior, para não virar um ponto.
-    dentro_largura = 0.40 if tamanho >= 32 else 0.46
-    fora = _mascara(_contorno_coracao(s * 0.5, s * 0.5, s * 0.96))
-    dentro = _mascara(_contorno_coracao(s * 0.5, s * 0.47, s * dentro_largura))
-    # Um respiro transparente entre os dois corações.
-    folga = _mascara(_contorno_coracao(s * 0.5, s * 0.47, s * (dentro_largura + 0.09)))
-    azul = ImageChops.subtract(fora, folga)
+    imagem = Image.new("RGBA", (s, s), FOLHA if fundo_inteiro else (0, 0, 0, 0))
+    d = ImageDraw.Draw(imagem)
+    if not fundo_inteiro:
+        d.rounded_rectangle((0, 0, s - 1, s - 1), radius=s * 0.23, fill=FOLHA)
+    escala = s * largura_laco / 64
+    grossura = 5.0 if tamanho >= 32 else 6.5             # pequeno: traço mais grosso, para não sumir
 
-    imagem = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    imagem.paste(Image.new("RGBA", (s, s), AZUL_NOITE), (0, 0), azul)
-    imagem.paste(Image.new("RGBA", (s, s), CORAL), (0, 0), dentro)
+    def traco(pontos, cor, largura):
+        raio = largura * escala / 2
+        for x, y in pontos:
+            cx, cy = s / 2 + (x - 32) * escala, s / 2 + (y - 20) * escala
+            d.ellipse((cx - raio, cy - raio, cx + raio, cy + raio), fill=cor)
+
+    traco(LINHA_DELA, ROSA, grossura)
+    traco(_arco(39, 105, 165), FOLHA, grossura + 3)      # embaixo a sua passa por cima
+    traco(LINHA_SUA, AMARELO, grossura)
+    traco(_arco(25, -75, -15), FOLHA, grossura + 3)      # em cima a dela passa por cima
+    traco(_arco(25, -90, 0), ROSA, grossura)
     return imagem.resize((tamanho, tamanho), Image.Resampling.LANCZOS)
 
 
@@ -119,7 +124,7 @@ def main() -> int:
 
     if args.previa:
         largura = sum(TAMANHOS) + 12 * (len(TAMANHOS) + 1)
-        folha = Image.new("RGBA", (largura, 256 + 24), (0xFB, 0xF7, 0xF2, 255))   # fundo creme da interface
+        folha = Image.new("RGBA", (largura, 256 + 24), (0xF3, 0xF6, 0xF1, 255))   # fundo da interface
         x = 12
         for t in TAMANHOS:
             folha.alpha_composite(imagens[t], (x, 12 + (256 - t)))

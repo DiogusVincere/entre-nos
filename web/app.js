@@ -1669,7 +1669,7 @@
   }
 
   function marca() {
-    return h('div', { class: 'marca-grande', 'aria-hidden': 'true' }, '💙');
+    return h('div', { class: 'marca-grande marca-laco', 'aria-hidden': 'true' });
   }
 
   function irParaBloqueio(mensagem) {
@@ -2382,10 +2382,9 @@
     if (!atual()) return;
     limpar(main);
     inserir(main, 
-      h('header', { class: 'cabeca' },
-        h('p', { class: 'saudacao' }, `${saudacao()} 💙`),
-        h('h1', { tabindex: '-1' }, 'Hoje'),
-        h('p', { class: 'sutil' }, dataLonga(hojeIso()))),
+      h('header', { class: 'cabeca cabeca-hoje' },
+        h('h1', { tabindex: '-1' }, saudacao()),
+        h('p', { class: 'sutil' }, capitalizar(dataLonga(hojeIso())))),
       h('a', { href: '#registrar', class: 'botao botao-primario botao-grande botao-registrar' }, '✍️ Registrar algo'));
 
     const alertas = lista(dados.alertas);
@@ -2396,15 +2395,19 @@
       inserir(main, estadoVazio(VAZIO));
       return;
     }
-    if (alertas.length) inserir(main, secaoAlertas(alertas));
-    inserir(main, cartaoSugestaoIA());
-    inserir(main, secao('📅 Próximos acontecimentos', proximos.length
+    // No computador: o que pede atenção à esquerda e as datas, costuradas pela linha, à direita.
+    const agora = h('div', { class: 'hoje-agora' });
+    const depois = h('div', { class: 'hoje-datas' });
+    inserir(main, h('div', { class: 'hoje' }, agora, depois));
+    if (alertas.length) inserir(agora, secaoAlertas(alertas));
+    inserir(agora, cartaoSugestaoIA());
+    inserir(depois, secao('📅 Próximos acontecimentos', proximos.length
       ? h('ul', { class: 'lista-proximos' }, proximos.map(linhaProxima))
       : vazioPequeno('Nada marcado para os próximos 30 dias.')));
-    inserir(main, secao('💭 Coisas para lembrar', lembrar.length
+    inserir(agora, secao('💭 Coisas para lembrar', lembrar.length
       ? h('ul', { class: 'lista-entradas' }, lembrar.map(linhaLembrar))
       : vazioPequeno('Nenhum assunto em aberto agora.')));
-    inserir(main, secao('📖 Últimos registros', ultimos.length
+    inserir(depois, secao('📖 Últimos registros', ultimos.length
       ? h('ul', { class: 'lista-linhas' }, ultimos.map(linhaRegistroCurta))
       : estadoVazio(VAZIO)));
   }

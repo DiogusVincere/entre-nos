@@ -1085,7 +1085,8 @@ class TestPagina(unittest.TestCase):
         self.assertTrue(all(corpo.strip() == "" for _, corpo in scripts))         # nada inline (CSP)
         fontes = [re.search(r'src="([^"]+)"', attrs).group(1) for attrs, _ in scripts]
         # Seção 22: a sincronização (Ajustes → ☁️) entra logo depois do app.js, antes das telas.
-        self.assertEqual(fontes, ["app.js", "sincronizar.js", *(f"telas/{n}.js" for n in recursos.NOMES)])
+        # O icones.js vem antes de tudo: troca os emojis da interface pelos desenhos.
+        self.assertEqual(fontes, ["icones.js", "app.js", "sincronizar.js", *(f"telas/{n}.js" for n in recursos.NOMES)])
         self.assertTrue(all(re.search(r"\bdefer\b", attrs) for attrs, _ in scripts))
         estilos = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
         self.assertEqual(estilos, ["estilo.css", *(f"telas/{n}.css" for n in recursos.NOMES)])
