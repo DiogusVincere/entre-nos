@@ -604,15 +604,24 @@ e 429 `{"erro", "espere_segundos"}` no bloqueio do PIN, seção 19.3):
 
 ## 16. Interface (`web/`)
 
-SPA em HTML/CSS/JS puro (sem framework, sem CDN, sem fonte externa; fonte do sistema
-"Segoe UI", system-ui). Rotas por `#hash`. Tudo em português. Funciona em tela de celular
+SPA em HTML/CSS/JS puro (sem framework, sem CDN, nada carregado de fora; as fontes ficam em
+`web/fontes/`, licença OFL). Rotas por `#hash`. Tudo em português. Funciona em tela de celular
 (largura 360 px) e desktop. Modo claro e escuro (`prefers-color-scheme`).
 
-Paleta (tokens em `:root`): fundo creme `#FBF7F2`, superfície `#FFFFFF`, texto tinta
-`#2B2D42`, secundário `#6C6F82`, primária azul-noite `#3D5A80`, destaque coral suave
-`#E07A5F`, confirmado verde `#2A9D8F`, observado âmbar `#E9C46A`, inferência azul `#5B8DEF`,
-incerto vermelho `#D1495B`. Escuro: fundo `#1B1D2A`, superfície `#252838`, texto `#ECEAF2`.
-Cantos arredondados, sombras leves, muito espaço, ícones em emoji ou SVG inline.
+**Laço e tulipa.** "Nós" também é nó: duas linhas, a dela (rosa) e a sua (amarela), formam o símbolo
+(`web/icones/laco-*.svg`) e costuram as datas e os registros (`web/icones/linha.svg`).
+
+- Paleta (tokens em `:root` de `estilo.css`): folha `#17402F` (menu, portão, botão principal), rosa
+  `#CF3068` (só a ação de registrar, a aba atual e o foco), amarelo `#F4C63D` (página atual no menu e
+  a linha da pessoa), fundo `#F3F6F1`, superfície `#FFFFFF`, texto `#14261D`, secundário `#50645A`.
+  Escuro: fundo `#0D1A14`, superfície `#15261E`, texto `#E8F1EA`. Texto com contraste de 4,5:1 ou mais.
+- Letras: Parkinsans em toda a interface; Brygada 1918 itálica só nas citações, as palavras dela.
+- Ícones: desenhados em `web/icones.js`, um traço só. As telas e o núcleo continuam escrevendo emoji
+  ("🎂 Aniversário"); a página troca o emoji da interface pelo desenho e não toca nas citações nem no
+  texto dos registros. Emoji novo na interface: acrescentar em `NOMES`, senão aparece como emoji.
+- Certeza se lê pela forma, não só pela cor: cheio, metade, vazio e interrogação.
+- Evitar: barra colorida na lateral de cartões, sombra em cartão, cartão dentro de cartão (usar linha
+  fina entre os itens) e ícone em título.
 
 Telas:
 1. **Primeiro uso**: boas-vindas, o que fica onde ("Tudo fica neste computador, criptografado.
@@ -2602,8 +2611,8 @@ Web Locks e o `syncfs` no Worker e a página usar `plataforma`, `limite_arquivo`
 construir_web.py              monta site/ (21.1); --licencas extrai as licenças das rodas;
                               --sw-dev refaz as listas do web/sw.js guardado no projeto
 instalador/gerar_icones_web.py  PNGs da PWA a partir de gerar_icone.desenhar (Pillow)
-web/manifest.webmanifest      id/start_url/scope "./", standalone, fundo e tema #FBF7F2
-web/icones/                   icone-192/512 (any), icone-maskable-192/512 (fundo creme, coração
+web/manifest.webmanifest      id/start_url/scope "./", standalone, fundo #17402F e tema #F3F6F1
+web/icones/                   icone-192/512 (any), icone-maskable-192/512 (fundo verde, laço
                               na zona segura de 80%), apple-touch-icon.png (180, sem transparência)
 web/sw.js                     service worker (classic; importScripts da agenda)
 web/trabalhador.mjs           o Worker: só transporte (mensagens, fila, Web Locks, inatividade, agenda)

@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#FBF7F2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1B1D2A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1A14" media="(prefers-color-scheme: dark)">
 <title>Entre Nós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entre Nós">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-<link rel="icon"type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233D5A80'/%3E%3Cpath d='M32 50C32 50 14 40 14 27.5C14 21.7 18.5 17 24 17C27.5 17 30.5 18.9 32 21.8C33.5 18.9 36.5 17 40 17C45.5 17 50 21.7 50 27.5C50 40 32 50 32 50Z' fill='%23E07A5F'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="icones/favicone.svg">
+<link rel="preload" href="fontes/parkinsans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="telas/perguntas.css">
 <link rel="stylesheet" href="telas/presentes.css">
@@ -24,6 +25,7 @@
 <link rel="stylesheet" href="telas/semana.css">
 <link rel="stylesheet" href="telas/ciclo.css">
 <link rel="stylesheet" href="telas/eu.css">
+<script src="icones.js" defer></script>
 <script src="app.js" defer></script>
 <!-- Sincronização entre aparelhos (DESIGN.md, seção 22): Ajustes → ☁️ Sincronização. -->
 <script src="sincronizar.js" defer></script>
@@ -47,7 +49,7 @@
 
 <div id="app" class="app" hidden>
   <nav class="nav-lateral" aria-label="Menu principal">
-    <p class="marca"><span class="marca-icone" aria-hidden="true">💙</span> Entre Nós</p>
+    <p class="marca"><span class="marca-icone" aria-hidden="true"></span> Entre Nós</p>
     <ul class="nav-lista">
       <li><a href="#hoje" data-rota="hoje"><span class="nav-icone" aria-hidden="true">💙</span><span>Hoje</span></a></li>
       <li><a href="#registrar" data-rota="registrar"><span class="nav-icone" aria-hidden="true">✍️</span><span>Registrar</span></a></li>
