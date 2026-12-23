@@ -14,6 +14,7 @@ from ..modelos import CATEGORIAS, Certeza, DataEncontrada, Item, PessoaEncontrad
 from ..texto import data_br, frases, normalizar
 from .categorias import categorias_de
 from .certeza import classificar_certeza, trechos_confirmados, trechos_nao_afirmados
+from ..genero import sobre_ele
 from .pessoas import RELACOES, e_dela, genero_relacao, grupo_relacao, plano, relacao_base  # noqa: F401
 
 _MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
@@ -249,6 +250,11 @@ def _oracao(fr: _Frase, pos: int) -> tuple[int, int]:
     return ini, fim
 
 
+def _genero_do_ele() -> str:
+    """O "ele" do texto é outro homem; num diário sobre ele, é outra mulher (genero.py)."""
+    return "f" if sobre_ele() else "m"
+
+
 def _dono(fr: _Frase, a: int, b: int) -> PessoaEncontrada | None:
     """De quem é o que está em [a, b): None = dela; senão a pessoa citada como sujeito."""
     ci, _ = _oracao(fr, a)
@@ -261,7 +267,7 @@ def _dono(fr: _Frase, a: int, b: int) -> PessoaEncontrada | None:
         if b <= x[0] and re.fullmatch(r"\s+(?:d[eoa]s?|com|para|pra)\s+(?:(?:a|o)\s+)?", fr.p[b:x[0]]):
             return x[2]
     if re.search(r"\bele\b", fr.p[ci:a]):
-        homens = [x[2] for x in fr.pessoas if x[1] <= ci and genero_relacao(x[2].relacao) == "m"]
+        homens = [x[2] for x in fr.pessoas if x[1] <= ci and genero_relacao(x[2].relacao) == _genero_do_ele()]
         return homens[-1] if homens else fr.ele
     return None
 
@@ -1268,7 +1274,7 @@ def extrair_itens(texto: str, referencia: date, pessoas: list[PessoaEncontrada],
             fr.ocupar(a, b)
         lista.append(fr)
         for _, _, pe in fr.pessoas:
-            if genero_relacao(pe.relacao) == "m":
+            if genero_relacao(pe.relacao) == _genero_do_ele():
                 ultimo_homem = pe
     for i, fr in enumerate(lista):
         fr.preocupada = any(_RE_PREOCUPACAO.search(x.p) for x in lista[max(0, i - 1):i + 2])

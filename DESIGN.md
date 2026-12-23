@@ -577,7 +577,7 @@ e 429 `{"erro", "espere_segundos"}` no bloqueio do PIN, seção 19.3):
 |---|---|---|
 | GET /api/ping | | `{"app": "entre-nos", "versao"}` |
 | GET /api/estado | | `{configurado, desbloqueado, versao, motor: {nome, envia_para_fora, url}}` (19.7: e `plataforma`, `backup_em_pasta`, `limite_arquivo`) |
-| POST /api/configurar | `{pin, nome_dela?, inicio_namoro?, aniversario_dela?}` | `{token}` (só se ainda não existe cofre) |
+| POST /api/configurar | `{pin, genero?, nome_dela?, inicio_namoro?, aniversario_dela?}` | `{token}` (só se ainda não existe cofre) |
 | POST /api/desbloquear | `{pin}` | `{token}` / 401 |
 | POST /api/bloquear | | `{}` |
 | POST /api/analisar | `{texto, data_registro?}` | `Proposta` (não grava) |
@@ -3219,3 +3219,13 @@ de verdade; nada abriu navegador.
   do Python; o `.bat` do PC abrir direto por `http://localhost:8787`;
 - os itens de 22.1 que continuam valendo (trocar a senha, edição de linhas dos recursos, mandar só o
   que mudou).
+
+## Diário sobre ele (config `genero`: `"ela"`, o padrão, ou `"ele"`)
+
+Por dentro a pessoa do diário é sempre "ela": regras, recursos e banco não mudam. Num diário `"ele"`,
+`nucleo.tratar` converte o texto do pedido na entrada e o da resposta na saída (`entrenos/genero.py`),
+com ida e volta exata. A "ela" que a pessoa escreve (outra mulher) é guardada marcada e volta igual.
+Por isso, um texto do servidor nunca chama uma coisa de "ela" (a cópia, a promessa): reescreva sem o
+pronome. Na página, os textos sobre a pessoa usam `{ela}`, `{dela}`, `{nela}` e `{a}` (`cansad{a}`),
+trocados por `EntreNos.g` (`h()` já chama). A troca do ajuste é recusada (409) se mudaria textos já
+guardados; a sincronização recusa um arquivo do outro gênero.

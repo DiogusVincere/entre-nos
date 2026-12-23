@@ -95,7 +95,7 @@ STATUS_INVALIDO = "A situação precisa ser “aberta”, “cumprida” ou “d
 CAMPOS_INVALIDOS = "Só dá para mudar o texto, o prazo e a situação da promessa."
 REGISTRO_INVALIDO = "Esse registro não existe (talvez tenha sido apagado)."
 DEMAIS = "Já há promessas demais guardadas. Apague as antigas que não fazem mais sentido."
-SEM_PROMESSA = "Não encontrei essa promessa. Talvez ela já tenha sido apagada."
+SEM_PROMESSA = "Não encontrei essa promessa. Talvez já tenha sido apagada."
 CUMPRIDA_INVALIDA = "A promessa cumprida precisa ser uma das promessas em aberto."
 
 _DIAS_SEMANA = ("segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo")

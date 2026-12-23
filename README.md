@@ -34,6 +34,7 @@ A ideia que guia o projeto: **entender melhor para cuidar melhor, não para cont
 | Datas e busca | datas que se repetem, "neste dia", busca em tudo |
 | Recursos | perguntas para conversar, ideias de presentes, promessas, anotação rápida, diário de conversa com resumo da semana |
 | Eu | check-in semanal e mensal, espelho dos próprios registros, aprendizados, cartas; nunca vai para a IA |
+| Ela ou ele | você escolhe quem quer conhecer; os textos e a análise acompanham |
 | Ajustes | PIN, bloqueio, backup e restauração, importação, IA, sincronização |
 
 ## Arquitetura

@@ -31,6 +31,14 @@ Precisa do Python 3.14 com a biblioteca `cryptography` (o `rapidfuzz` não é ma
 - No programa instalado, se ele parar de abrir ou a página vier em branco ou com "Faltam
   arquivos do Entre Nós", rode o instalador de novo por cima: os dados ficam.
 
+## Ela ou ele
+
+Ao criar o diário, escolha quem você quer conhecer: ela ou ele. Os textos do app e o que ele entende
+do que você escreve acompanham a escolha ("ele disse que adora café"). Dá para trocar em Ajustes →
+Sobre ela/ele enquanto não há textos que a troca mudaria; depois disso, exporte o JSON, comece um
+diário novo com a outra opção e importe o arquivo. Num diário sobre ele, a área do ciclo não aparece.
+Para sincronizar, os aparelhos precisam ter a mesma escolha.
+
 ## Onde ficam os dados
 
 Em `%LOCALAPPDATA%\EntreNos` (nunca na pasta do código):

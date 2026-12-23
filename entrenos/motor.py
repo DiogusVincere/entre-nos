@@ -790,7 +790,7 @@ _MSG = {
     "servico": "O serviço da IA está com problema agora (erro {status}). Tente de novo mais tarde.",
     "http": "O serviço da IA respondeu com erro {status}.",
     "tempo": "A IA demorou mais que o tempo limite ({segundos} s).",
-    "conexao": "Não consegui falar com a IA. Confira se ela está ligada, a internet e o endereço.",
+    "conexao": "Não consegui falar com a IA. Confira se está ligada, a internet e o endereço.",
     "dns": "Não encontrei o endereço da IA. Confira a internet e a URL.",
     "seguranca": "Não consegui uma conexão segura com o serviço da IA.",
     "incompativel": "O endereço respondeu, mas não parece ser uma IA compatível. "

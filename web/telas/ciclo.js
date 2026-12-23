@@ -23,7 +23,7 @@
     ciclo_durante: ['🌙', 'Período em andamento'],
     ciclo_fim: ['🌙', 'Fim do período'],
     ciclo_fluxo: ['🌙', 'Fluxo'],
-    ciclo_sintoma: ['🌙', 'Como ela se sentiu'],
+    ciclo_sintoma: ['🌙', 'Como {ela} se sentiu'],
     ciclo_ajuda: ['💙', 'O que ajuda'],
     ciclo_mencao: ['🌙', 'Comentário sobre o ciclo'],
   };
@@ -35,7 +35,7 @@
     duvida: 'Como não foi afirmado, fica só como comentário, sem data.',
     futuro: 'Ainda não aconteceu: fica como comentário, sem entrar na previsão.',
     geral: 'Fica como comentário, sem data.',
-    outra: 'É de outra pessoa: não entra no 🌙 dela. Guardar só deixa este registro fora da IA.',
+    outra: 'É de outra pessoa: não entra no 🌙. Guardar só deixa este registro fora da IA.',
   };
   const SITUACAO_INTERVALO = {
     aproximado: 'uma das datas é aproximada: fica fora da conta',

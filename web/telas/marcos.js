@@ -88,7 +88,7 @@
       u.anexar(caixa,
         h('p', null, 'Quando vocês começaram a namorar? Com essa data eu acompanho os marcos de tempo de vocês: 100 dias, 6 meses, 1 ano, 500 dias, 1.000 dias…'),
         h('p', { class: 'sutil' }, 'Conte em ', h('a', { href: '#ajustes' }, 'Ajustes'),
-          ', ou registre o dia em que você pediu ela em namoro.'));
+          ', ou registre o dia em que você pediu {ela} em namoro.'));
       return caixa;
     }
     const dias = typeof t.dias === 'number' ? t.dias : null;
@@ -187,7 +187,7 @@
     return h('details', { class: 'cartao mais-detalhes' },
       h('summary', null, '➕ Guardar um marco'),
       h('form', { class: 'form-item', novalidate: true, onsubmit: guardar },
-        h('p', { class: 'sutil' }, 'Quase sempre os marcos aparecem sozinhos quando você registra “nosso primeiro encontro”, “pedi ela em namoro” ou “conheci a família dela”. Aqui é para guardar um direto.'),
+        h('p', { class: 'sutil' }, 'Quase sempre os marcos aparecem sozinhos quando você registra “nosso primeiro encontro”, “pedi {ela} em namoro” ou “conheci a família {dela}”. Aqui é para guardar um direto.'),
         u.campo('Que marco foi?', titulo),
         u.campo('Quando aconteceu?', data),
         u.campo('Tipo', select),
@@ -540,7 +540,7 @@
     return [
       h('p', { class: 'alerta-texto' }, h('span', { 'aria-hidden': 'true' }, '🕊️ '), c.texto),
       rodape(c, ctx),
-      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece ela é você.'),
+      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece {ela} é você.'),
     ];
   }
 

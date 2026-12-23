@@ -240,7 +240,7 @@
     const erro = h('p', { class: 'erro-campo', id: 'rapida-erro', role: 'alert' });
     const texto = h('textarea', {
       id: 'rapida-texto', rows: '5', 'aria-describedby': 'rapida-erro', 'aria-keyshortcuts': 'Control+Enter',
-      placeholder: 'Ex.: ela comentou que a prova é amanhã e tá nervosa',
+      placeholder: 'Ex.: {ela} comentou que a prova é amanhã e tá nervos{a}',
       oninput: () => { erro.textContent = ''; },
     });
     const data = h('input', { id: 'rapida-data', type: 'date', value: u.hojeIso(), max: u.hojeIso() });

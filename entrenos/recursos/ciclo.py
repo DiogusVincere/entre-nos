@@ -71,6 +71,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
 from ..banco import NaoEncontrado
+from ..genero import sobre_ele
 from ..regras.certeza import classificar_certeza, trechos_confirmados, trechos_nao_afirmados
 from ..regras.datas import extrair_datas
 from ..regras.pessoas import plano
@@ -190,7 +191,7 @@ DIA_INVALIDO = f"O dia do período precisa ser um número de 1 a {DURACAO_MAXIMA
 POLARIDADE_INVALIDA = "A ajuda precisa dizer se ajuda (1) ou não ajuda (-1)."
 CONFIRMAR_TUDO = "Para apagar tudo, confirme (confirmar: true)."
 SEM_CICLO = "Não encontrei esse ciclo. Talvez ele já tenha sido apagado."
-SEM_ANOTACAO = "Não encontrei essa anotação. Talvez ela já tenha sido apagada."
+SEM_ANOTACAO = "Não encontrei essa anotação. Talvez já tenha sido apagada."
 REAL_INVALIDO = "Diga se o intervalo foi assim mesmo (real: true ou false)."
 SEM_INICIO = "Informe a data do início."
 
@@ -500,6 +501,13 @@ def _clausula_de(clausulas: list[tuple[int, int]], pos: int) -> tuple[int, int]:
 
 
 def _dono(fr: _Frase, cl_ini: int, pos: int, pessoas: list[tuple[int, int]], fim: int | None = None) -> str:
+    """Quem é o dono do que começa em `pos`: "ela", "eu" ou "outra". Num diário sobre ele o ciclo nunca é
+    da pessoa do diário: vira "outra", que só deixa o registro fora da IA."""
+    dono = _dono_no_texto(fr, cl_ini, pos, pessoas, fim)
+    return "outra" if dono == "ela" and sobre_ele() else dono
+
+
+def _dono_no_texto(fr: _Frase, cl_ini: int, pos: int, pessoas: list[tuple[int, int]], fim: int | None) -> str:
     """Quem é o dono do que começa em `pos`: "ela" (também implícita), "eu" ou "outra" (sujeito mais
     perto antes, na oração; "minha menstruação" é sua; "a menstruação da Mariana" é da Mariana)."""
     if re.search(r"\b(?:minha|meu|minhas|meus)\s+$", fr.p[max(0, pos - 8):pos]):
@@ -762,7 +770,7 @@ def _extra(tipo: str, fr: _Frase, resumo: str, certeza: str, **campos: Any) -> d
 _RESUMO_MENCAO = {
     "tpm": "Comentário sobre TPM", "atraso": "Comentário sobre o ciclo", "habito": "Como costuma ser",
     "duvida": "Comentário sobre o ciclo (sem certeza)", "futuro": "Comentário sobre o ciclo (sem data)",
-    "geral": "Comentário sobre o ciclo", "outra": "Sobre o ciclo de outra pessoa (não entra no 🌙 dela)",
+    "geral": "Comentário sobre o ciclo", "outra": "Sobre o ciclo de outra pessoa (não entra no 🌙)",
 }
 
 

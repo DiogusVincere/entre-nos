@@ -122,16 +122,16 @@
     });
     const contou = h('textarea', {
       id: 'conv-contou', rows: '6', maxlength: '20000', value: rascunho.contou, 'aria-describedby': 'conv-erro',
-      placeholder: 'Ex.: Ela disse que a chefe pegou no pé de novo. A irmã dela vai casar em maio.',
+      placeholder: 'Ex.: {Ela} disse que a chefe pegou no pé de novo. A irmã {dela} vai casar em maio.',
       oninput: mudar('contou'),
     });
     const humor = h('input', {
       id: 'conv-humor', type: 'text', maxlength: '300', list: 'lista-humores', value: rascunho.humor,
-      autocomplete: 'off', placeholder: 'cansada, animada com a viagem…', oninput: mudar('humor'),
+      autocomplete: 'off', placeholder: 'cansad{a}, animad{a} com a viagem…', oninput: mudar('humor'),
     });
     const assuntos = h('input', {
       id: 'conv-assuntos', type: 'text', maxlength: '2000', value: rascunho.assuntos, autocomplete: 'off',
-      placeholder: 'trabalho, a viagem, a irmã dela', oninput: mudar('assuntos'),
+      placeholder: 'trabalho, a viagem, a irmã {dela}', oninput: mudar('assuntos'),
     });
     const lembrar = h('textarea', {
       id: 'conv-lembrar', rows: '3', maxlength: '2000', value: rascunho.lembrar,
@@ -189,9 +189,9 @@
     seletorDeModo('conversa'),
     h('div', { class: 'grade-2' }, h('div', { class: 'campo campo-data' }, h('label', { for: 'conv-data' }, 'Quando foi a conversa?'), data),
       u.campo('Onde ou como foi', onde)),
-    u.campo('O que ela contou', contou, 'Do jeito que ela falou: “ela disse que…” vira 🟢 Confirmado.'),
+    u.campo('O que {ela} contou', contou, 'Do jeito que {ela} falou: “{ela} disse que…” vira 🟢 Confirmado.'),
     erro,
-    u.campo('Como ela estava', humor, 'Vira “Ela estava …” no texto, com as suas palavras.'),
+    u.campo('Como {ela} estava', humor, 'Vira “{Ela} estava …” no texto, com as suas palavras.'),
     u.campo('Assuntos importantes', assuntos, 'Separe com vírgulas.'),
     u.campo('O que preciso lembrar', lembrar, 'Um por linha. Com data (“na sexta”, “dia 12”), aparece no Hoje no dia.'),
     h('div', { class: 'opcao-privado' },
@@ -273,8 +273,8 @@
 
   function blocoContou(r) {
     const grupos = lista(r.contou);
-    if (!grupos.length) return u.secao('💬 O que ela contou', u.vazioPequeno('Nada separado do que ela contou nesta semana. Os textos continuam nos registros.'));
-    return u.secao('💬 O que ela contou',
+    if (!grupos.length) return u.secao('💬 O que {ela} contou', u.vazioPequeno('Nada separado do que {ela} contou nesta semana. Os textos continuam nos registros.'));
+    return u.secao('💬 O que {ela} contou',
       h('p', { class: 'sutil' }, 'Por assunto, com o trecho de onde veio.'),
       grupos.map((g) => h('div', { class: 'bloco-entradas' },
         h('h3', null, h('span', { 'aria-hidden': 'true' }, `${emoji(g.categoria)} `), g.categoria,
@@ -287,14 +287,14 @@
     const destaques = lista(r.destaques);
     if (!destaques.length) return null;
     return u.secao('⭐ Para não esquecer',
-      h('p', { class: 'sutil' }, 'O que mais pesa na semana: o que ela mesma disse, o que é importante, o que tem data ou voltou mais de uma vez.'),
+      h('p', { class: 'sutil' }, 'O que mais pesa na semana: o que {ela} mesm{a} disse, o que é importante, o que tem data ou voltou mais de uma vez.'),
       h('ul', { class: 'lista-entradas' }, destaques.map((e) => linhaItem(e, true))));
   }
 
   function blocoEstados(r) {
     const estados = lista(r.estados);
     if (!estados.length) return null;
-    return u.secao('🌦️ Como ela estava',
+    return u.secao('🌦️ Como {ela} estava',
       h('p', { class: 'sutil' }, 'Com as palavras que você registrou, na ordem dos dias.'),
       h('ul', { class: 'lista-entradas' }, estados.map((e) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, e.certeza ? selo(e.certeza) : null,
@@ -311,7 +311,7 @@
     return u.secao('🗣️ Conversas e assuntos',
       conversas.length ? h('ul', { class: 'lista-entradas' }, conversas.map((c) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, h('span', { class: 'entrada-texto' },
-          [u.diaComSemana(c.data), c.contexto ? ` · ${c.contexto}` : null, c.humor ? ` · ela estava ${c.humor}` : null])),
+          [u.diaComSemana(c.data), c.contexto ? ` · ${c.contexto}` : null, c.humor ? ` · {ela} estava ${c.humor}` : null])),
         lista(c.assuntos).length ? h('ul', { class: 'chips', 'aria-label': 'Assuntos da conversa' },
           lista(c.assuntos).map((a) => h('li', { class: 'chip' }, a))) : null,
         h('p', { class: 'entrada-rodape sutil' }, u.linkRegistro(c.registro_id, 'ver registro'))))) : null,
@@ -415,7 +415,7 @@
     }
     return u.secao('📌 Ficou em aberto',
       r.atual ? null : h('p', { class: 'sutil' }, 'O que veio daquela semana e continua em aberto.'),
-      pendencias.length ? [h('h3', null, 'Assuntos dela'), h('ul', { class: 'lista-entradas' }, pendencias.map(linhaPendencia))] : null,
+      pendencias.length ? [h('h3', null, 'Assuntos {dela}'), h('ul', { class: 'lista-entradas' }, pendencias.map(linhaPendencia))] : null,
       promessas.length ? [h('h3', null, 'Promessas'), h('ul', { class: 'lista-entradas' }, promessas.map(linhaPromessa))] : null,
       lembretes.length ? [h('h3', null, 'Seus lembretes'), h('ul', { class: 'lista-entradas' }, lembretes.map((l) => linhaLembrete(l)))] : null);
   }
@@ -451,7 +451,7 @@
       h('ul', { class: 'lista-cartoes lista-sugestoes-ia' }, sugestoes.map((s) => h('li', { class: 'sugestao-ia' },
         h('p', { class: 'sugestao-ia-texto' }, s.texto || ''),
         porQue(s.porque, s.registro_ids)))),
-      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece ela é você.'));
+      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece {ela} é você.'));
   }
 
   function blocoPergunta(r) {
@@ -538,7 +538,7 @@
     return [
       h('p', { class: 'alerta-texto' }, h('span', { 'aria-hidden': 'true' }, '🗓️ '), c.texto || ''),
       d.momento ? h('p', { class: 'nota-cuidado' }, h('span', { 'aria-hidden': 'true' }, '💙 '), d.momento) : null,
-      categorias.length ? h('ul', { class: 'chips', 'aria-label': 'O que ela contou, por assunto' },
+      categorias.length ? h('ul', { class: 'chips', 'aria-label': 'O que {ela} contou, por assunto' },
         categorias.map((x) => h('li', { class: 'chip' }, `${emoji(x.nome)} ${x.nome} (${x.total})`))) : null,
       destaques.length ? h('ul', { class: 'lista-entradas' }, destaques.map((e) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, e.certeza ? selo(e.certeza) : null, h('span', { class: 'entrada-texto' }, e.resumo || '')),
@@ -625,7 +625,7 @@
     return [
       h('div', { class: 'item-topo' },
         h('span', { class: 'tipo' }, h('span', { 'aria-hidden': 'true' }, '📝 '), 'Lembrete seu'),
-        e.pedido_dela ? h('span', { class: 'chip chip-info' }, 'ela pediu') : null),
+        e.pedido_dela ? h('span', { class: 'chip chip-info' }, '{ela} pediu') : null),
       u.campo('O que lembrar', texto),
       h('div', { class: 'campo campo-data' }, h('label', { for: idData }, 'Quando (opcional)'), data),
       escolha,
@@ -669,7 +669,7 @@
       onchange: (e) => ctx.salvarConfig({ semana_no_hoje: e.target.checked }, 'Preferência do resumo salva.'),
     });
     u.anexar(corpo,
-      h('p', { class: 'sutil' }, 'Uma vez por semana, o Entre Nós junta o que você registrou: o que ela contou, o que ficou em aberto e o que vem por aí.'),
+      h('p', { class: 'sutil' }, 'Uma vez por semana, o Entre Nós junta o que você registrou: o que {ela} contou, o que ficou em aberto e o que vem por aí.'),
       h('div', { class: 'campo-linha' }, h('label', { for: 'aj-semana-dia' }, 'Dia do resumo'), dia),
       h('label', { class: 'opcao-linha', for: 'aj-semana-hoje' }, noHoje,
         h('span', null, 'Mostrar o resumo no Hoje (no dia e nos dois seguintes). Os seus lembretes aparecem sempre.')),

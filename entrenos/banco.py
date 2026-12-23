@@ -52,6 +52,7 @@ IA_TEMPO_MAXIMO = 600
 CAMPOS_IA = ("provedor", "url", "modelo", "tipo", "chave", "url_exata")
 
 CONFIG_PADRAO: dict[str, Any] = {
+    "genero": "ela",                   # quem o diário conta: "ela" ou "ele" (genero.py)
     "nome_dela": None,
     "aniversario_dela": None,
     "inicio_namoro": None,
@@ -701,6 +702,10 @@ def _validar_config(chave: str, valor: Any) -> Any:
         return _iso(valor)
     if chave == "nome_dela":
         return _texto_opcional(valor)
+    if chave == "genero":
+        if valor not in ("ela", "ele"):
+            raise ValueError("Escolha se o diário é sobre ela ou sobre ele.")
+        return valor
     if chave == "antecedencias":
         if isinstance(valor, (str, bytes)) or not isinstance(valor, Iterable):
             raise ValueError("As antecedências devem ser uma lista de dias.")

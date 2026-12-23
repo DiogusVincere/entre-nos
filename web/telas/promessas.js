@@ -155,7 +155,7 @@
         linhaPrazo(p),
         p.registro_id != null && p.trecho ? u.citacao(p.trecho) : null,
         lista(p.conflitos).map((c) => h('p', { class: 'dica' },
-          h('span', { 'aria-hidden': 'true' }, '⚠️ '), c.texto, ' Talvez valha combinar com ela se o dia ainda funciona.',
+          h('span', { 'aria-hidden': 'true' }, '⚠️ '), c.texto, ' Talvez valha combinar com {ela} se o dia ainda funciona.',
           c.registro_id != null ? [' ', u.linkRegistro(c.registro_id, 'ver registro')] : null)),
         caixaIndicio(p),
         h('div', { class: 'acoes' },
@@ -216,7 +216,7 @@
     const idTexto = u.novoId('nova-prom');
     const idPrazo = u.novoId('nova-prom-prazo');
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
-    const texto = h('input', { id: idTexto, type: 'text', maxlength: '300', placeholder: 'Ex.: levar ela para ver o mar' });
+    const texto = h('input', { id: idTexto, type: 'text', maxlength: '300', placeholder: 'Ex.: levar {ela} para ver o mar' });
     const prazo = h('input', { id: idPrazo, type: 'date' });
     const botao = h('button', { type: 'submit', class: 'botao botao-primario' }, 'Guardar promessa');
     const guardar = async (ev) => {
@@ -249,7 +249,7 @@
 
   async function telaPromessas(main, _partes, atual) {
     u.anexar(main,
-      u.cabecalho('Promessas', 'O que você prometeu, ficou de fazer ou combinou com ela, tirado dos seus registros. Sem placar: é só para nada ficar esquecido.', '🤝'),
+      u.cabecalho('Promessas', 'O que você prometeu, ficou de fazer ou combinou com {ela}, tirado dos seus registros. Sem placar: é só para nada ficar esquecido.', '🤝'),
       formNova(),
       u.carregando());
     const dados = (await api('GET', '/promessas')) || {};
@@ -260,7 +260,7 @@
     const cumpridas = lista(dados.cumpridas);
     const deixadas = lista(dados.deixadas);
     if (!abertas.length && !cumpridas.length && !deixadas.length) {
-      u.anexar(main, u.estadoVazio('Nenhuma promessa por aqui ainda. Quando você registrar “prometi levar ela ao cinema” ou “fiquei de ligar pra ela”, ela aparece aqui, com o trecho de onde veio.', true));
+      u.anexar(main, u.estadoVazio('Nenhuma promessa por aqui ainda. Quando você registrar “prometi levar {ela} ao cinema” ou “fiquei de ligar pra {ela}”, ela aparece aqui, com o trecho de onde veio.', true));
       return;
     }
     const m = dados.momento;

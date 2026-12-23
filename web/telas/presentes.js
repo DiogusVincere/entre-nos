@@ -19,7 +19,7 @@
   const REACOES = { gostou: 'Gostou', nao_gostou: 'Não gostou', neutra: 'Achou normal', nao_sei: 'Ainda não sei' };
   const EMOJI_REACAO = { gostou: '💚', nao_gostou: '💔', neutra: '😐', nao_sei: '❔' };
   const OCASIOES = {
-    aniversario_dela: 'Aniversário dela',
+    aniversario_dela: 'Aniversário {dela}',
     namoro: 'Aniversário de namoro',
     natal: 'Natal',
     dia_dos_namorados: 'Dia dos Namorados',
@@ -35,13 +35,13 @@
   };
   const NAO_RECOMENDADO = {
     restricao: ['⚠️', 'Restrição'],
-    nao_gosta: ['🚫', 'Ela não gosta'],
-    nao_quer: ['🙅', 'Ela disse que não quer'],
+    nao_gosta: ['🚫', '{Ela} não gosta'],
+    nao_quer: ['🙅', '{Ela} disse que não quer'],
     nao_gostou: ['💔', 'Não gostou quando ganhou'],
     ja_dado: ['🔁', 'Você já deu'],
-    ja_ganhou: ['🔁', 'Ela ganhou há pouco'],
+    ja_ganhou: ['🔁', '{Ela} ganhou há pouco'],
   };
-  const POSSIBILIDADE = 'É só uma possibilidade: quem conhece ela é você.';
+  const POSSIBILIDADE = 'É só uma possibilidade: quem conhece {ela} é você.';
 
   // ================================================================ pedaços
 
@@ -106,7 +106,7 @@
   function deQuem(p) {
     if (p.planejado) return 'Separado por você';
     if (p.de_quem === 'eu') return 'Você deu';
-    return p.quem_texto ? `Ela ganhou ${p.quem_texto}` : 'Ela ganhou de outra pessoa';
+    return p.quem_texto ? `{Ela} ganhou ${p.quem_texto}` : '{Ela} ganhou de outra pessoa';
   }
 
   async function agir(botao, fazer, mensagem, recarregar) {
@@ -124,7 +124,7 @@
   function selectOcasiao(id, valor, rotuloVazio = 'Sem ocasião') {
     return h('select', { id, class: 'select-pequeno', value: valor || '' },
       h('option', { value: '' }, rotuloVazio),
-      Object.entries(OCASIOES).map(([k, v]) => h('option', { value: k }, v)));
+      Object.entries(OCASIOES).filter(([k]) => k !== 'dia_da_mulher' || !E.sobreEle()).map(([k, v]) => h('option', { value: k }, v)));
   }
 
   function selectReacao(id, valor) {
@@ -157,7 +157,7 @@
     U.anexar(main, U.cabecalho('Ideias de presentes', 'Só o que você registrou, com a origem de cada coisa.', '🎁'));
     if (dados.vazio) {
       U.anexar(main,
-        U.estadoVazio('Ainda não há nada sobre presentes. Quando você registrar “ela queria um fone novo” ou “dei um colar pra ela e ela amou”, aparece aqui.', true),
+        U.estadoVazio('Ainda não há nada sobre presentes. Quando você registrar “{ela} queria um fone novo” ou “dei um colar pra {ela} e {ela} amou”, aparece aqui.', true),
         // O que você escondeu continua aparecendo, para dar para mostrar de novo (o aviso promete isso).
         lista(dados.ocultos).length ? secaoOcultos(lista(dados.ocultos), recarregar) : null,
         U.legendaSelos());
@@ -173,7 +173,7 @@
       secaoDesejos(desejos.filter((d) => d && !d.talvez_dado), recarregar),
       talvezRealizados.length
         ? U.secao('✔️ Talvez já realizado',
-          h('p', { class: 'sutil' }, 'Ela comentou que queria, e depois você registrou um presente parecido. Se for isso mesmo, confirme.'),
+          h('p', { class: 'sutil' }, '{Ela} comentou que queria, e depois você registrou um presente parecido. Se for isso mesmo, confirme.'),
           h('ul', { class: 'lista-cartoes' }, talvezRealizados.map((d) => cartaoDesejo(d, recarregar))))
         : null,
       secaoIdeias(lista(dados.ideias), recarregar),
@@ -217,10 +217,10 @@
   // ---------------------------------------------------------------- ela comentou que gostaria
 
   function secaoDesejos(desejos, recarregar) {
-    return U.secao('💬 Ela comentou que gostaria',
+    return U.secao('💬 {Ela} comentou que gostaria',
       desejos.length
         ? h('ul', { class: 'lista-cartoes' }, desejos.map((d) => cartaoDesejo(d, recarregar)))
-        : U.vazioPequeno('Nada por aqui ainda. Quando ela comentar que queria alguma coisa, aparece aqui.'));
+        : U.vazioPequeno('Nada por aqui ainda. Quando {ela} comentar que queria alguma coisa, aparece aqui.'));
   }
 
   function caminhoDesejo(d) {
@@ -242,7 +242,7 @@
     const botaoDei = h('button', {
       type: 'button', class: 'botao botao-secundario botao-pequeno',
       onclick: () => { form.hidden = false; botaoDei.hidden = true; data.focus(); },
-    }, '🎁 Dei para ela');
+    }, '🎁 Dei para {ela}');
     confirmar.addEventListener('click', () => agir(confirmar,
       () => api('POST', `${caminhoDesejo(d)}/dei`, { data: data.value || null, ocasiao: ocasiao.value || null }),
       `Anotado: você deu ${d.descricao}. Agora está em “Já recebeu”.`, recarregar));
@@ -253,14 +253,14 @@
     const talvez = d.talvez_dado;
     U.anexar(li,
       h('div', { class: 'entrada-topo' }, selo(d.certeza), h('h3', { class: 'entrada-texto' }, capitalizar(d.descricao))),
-      h('p', { class: 'sutil' }, `Ela comentou ${d.quando || (d.data_registro ? `em ${U.dataBr(d.data_registro)}` : '')}${vezes}`),
+      h('p', { class: 'sutil' }, `{Ela} comentou ${d.quando || (d.data_registro ? `em ${U.dataBr(d.data_registro)}` : '')}${vezes}`),
       d.certeza === 'inferencia'
-        ? h('p', { class: 'dica' }, '🔵 É uma interpretação do que você registrou: ela não disse com essas palavras que quer.') : null,
+        ? h('p', { class: 'dica' }, '🔵 É uma interpretação do que você registrou: {ela} não disse com essas palavras que quer.') : null,
       lista(d.origens).length > 1
         ? porque('De onde veio', h('ul', { class: 'lista-entradas' }, lista(d.origens).map(citacaoComOrigem)))
         : [citar(d), rodapeOrigem(d)],
       talvez ? h('div', { class: 'nota-cuidado' },
-        h('p', null, `Talvez já tenha acontecido: ${talvez.de_quem === 'eu' ? 'você deu' : `ela ganhou${talvez.quem_texto ? ` ${talvez.quem_texto}` : ''}`} “${talvez.descricao}” ${quandoDoPresente(talvez)}.`),
+        h('p', null, `Talvez já tenha acontecido: ${talvez.de_quem === 'eu' ? 'você deu' : `{ela} ganhou${talvez.quem_texto ? ` ${talvez.quem_texto}` : ''}`} “${talvez.descricao}” ${quandoDoPresente(talvez)}.`),
         h('button', {
           type: 'button', class: 'botao botao-secundario botao-pequeno',
           onclick: (ev) => agir(ev.currentTarget, () => api('POST', `${caminhoDesejo(d)}/dei`, { presente_id: talvez.id }),
@@ -277,7 +277,7 @@
 
   function secaoIdeias(ideias, recarregar) {
     return U.secao('🔵 Ideias possíveis',
-      h('p', { class: 'sutil' }, 'Tiradas só do que ela gosta com força (dito por ela ou registrado mais de uma vez) e dos hobbies dela. Cada uma mostra de onde veio.'),
+      h('p', { class: 'sutil' }, 'Tiradas só do que {ela} gosta com força (dito por {ela} ou registrado mais de uma vez) e dos hobbies {dela}. Cada uma mostra de onde veio.'),
       ideias.length
         ? h('ul', { class: 'lista-cartoes' }, ideias.map((i) => cartaoIdeia(i, recarregar)))
         : U.vazioPequeno('Ainda não tenho informação suficiente para sugerir algo específico.'));
@@ -310,7 +310,7 @@
     const deVoce = lista(recebidos.de_voce);
     const deOutros = lista(recebidos.de_outros);
     if (!deVoce.length && !deOutros.length) {
-      return U.secao('🎁 Já recebeu', U.vazioPequeno('Quando você registrar um presente que ela ganhou, aparece aqui com a reação dela.'));
+      return U.secao('🎁 Já recebeu', U.vazioPequeno('Quando você registrar um presente que {ela} ganhou, aparece aqui com a reação {dela}.'));
     }
     return U.secao('🎁 Já recebeu',
       h('h3', { class: 'titulo-pequeno' }, 'De você'),
@@ -345,7 +345,7 @@
     const jaDei = p.planejado ? h('button', { type: 'button', class: 'botao botao-secundario botao-pequeno' }, '🎁 Já dei') : null;
     if (jaDei) {
       jaDei.addEventListener('click', () => agir(jaDei, () => api('PATCH', caminho, { planejado: false }),
-        'Anotado. Depois conte como ela reagiu.', recarregar));
+        'Anotado. Depois conte como {ela} reagiu.', recarregar));
     }
     return h('li', { class: 'cartao' },
       h('div', { class: 'entrada-topo' }, p.certeza ? selo(p.certeza) : null, h('h3', { class: 'entrada-texto' }, capitalizar(p.descricao))),
@@ -353,7 +353,7 @@
       h('div', { class: 'chips' }, chipOcasiao(p.ocasiao), p.planejado ? null : chipReacao(p.reacao)),
       citar(p),
       p.registro_id != null ? h('p', { class: 'entrada-rodape sutil' }, U.linkRegistro(p.registro_id, 'ver registro')) : null,
-      p.planejado ? null : h('div', { class: 'campo campo-linha' }, h('label', { for: idReacao }, 'Como ela reagiu?'), reacao,
+      p.planejado ? null : h('div', { class: 'campo campo-linha' }, h('label', { for: idReacao }, 'Como {ela} reagiu?'), reacao,
         salvarReacao),
       h('div', { class: 'acoes' }, jaDei, apagar));
   }
@@ -372,7 +372,7 @@
 
   function secaoNaoRecomendados(itens) {
     return U.secao('🚫 Não recomendados',
-      h('p', { class: 'sutil' }, 'O que ela não gosta, restrições, o que ela disse que não quer e o que ela acabou de ganhar (para não repetir).'),
+      h('p', { class: 'sutil' }, 'O que {ela} não gosta, restrições, o que {ela} disse que não quer e o que {ela} acabou de ganhar (para não repetir).'),
       itens.length
         ? h('ul', { class: 'lista-entradas' }, itens.map((n) => {
           const [emoji, rotulo] = NAO_RECOMENDADO[n.tipo] || ['🚫', 'Não recomendado'];
@@ -410,7 +410,7 @@
     const linhas = [
       ...lista(d.desejos).map((x) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, selo(x.certeza), h('span', { class: 'entrada-texto' }, capitalizar(x.descricao))),
-        h('p', { class: 'entrada-rodape sutil' }, `ela comentou ${x.quando || ''}`.trim(),
+        h('p', { class: 'entrada-rodape sutil' }, `{ela} comentou ${x.quando || ''}`.trim(),
           x.registro_id != null ? [' · ', U.linkRegistro(x.registro_id, 'ver registro')] : null))),
       ...lista(d.ideias).map((x) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, selo('inferencia'), h('span', { class: 'entrada-texto' }, x.frase)),
@@ -445,9 +445,9 @@
   function resumoDoPresente(e) {
     const desc = e.descricao || '…';
     let base;
-    if (e.planejado) base = `Para dar a ela: ${desc}`;
-    else if (e.de_quem === 'eu') base = `Você deu a ela: ${desc}`;
-    else base = `Ela ganhou${e.quem ? ` (de ${e.quem})` : ''}: ${desc}`;
+    if (e.planejado) base = `Para dar a {ela}: ${desc}`;
+    else if (e.de_quem === 'eu') base = `Você deu a {ela}: ${desc}`;
+    else base = `{Ela} ganhou${e.quem ? ` (de ${e.quem})` : ''}: ${desc}`;
     if (e.ocasiao && OCASIOES[e.ocasiao] && !['sem_motivo', 'outra'].includes(e.ocasiao)) base += ` (${OCASIOES[e.ocasiao].toLowerCase()})`;
     if (!e.planejado && e.reacao && e.reacao !== 'nao_sei') base += ` — ${REACOES[e.reacao].toLowerCase()}`;
     return base;
@@ -456,7 +456,7 @@
   function revisaoPresente(e) {
     const resumo = h('p', { class: 'extra-resumo' }, e.resumo || resumoDoPresente(e));
     const atualizar = () => {
-      e.resumo = resumoDoPresente(e);
+      e.resumo = E.g(resumoDoPresente(e));
       resumo.textContent = e.resumo;
     };
     const ids = { desc: U.novoId('pr-desc'), quem: U.novoId('pr-quem'), de: U.novoId('pr-de'), reacao: U.novoId('pr-reac'),
@@ -517,7 +517,7 @@
       h('div', { class: 'form-item' },
         h('div', { class: 'grade-2' }, U.campo('O presente', descricao), U.campo('De quem', de)),
         campoQuem,
-        h('div', { class: 'grade-2' }, U.campo('Como ela reagiu', reacao), U.campo('Ocasião', ocasiao)),
+        h('div', { class: 'grade-2' }, U.campo('Como {ela} reagiu', reacao), U.campo('Ocasião', ocasiao)),
         h('div', { class: 'grade-2' }, U.campo('Quando', data, e.data_expressao ? `Pelo texto: “${e.data_expressao}”.` : 'Deixe em branco se não sabe.'),
           h('div', { class: 'campo' }, h('label', { class: 'opcao-linha', for: ids.plan }, plan, h('span', null, 'Ainda vou dar (separado)'))))),
       e.trecho ? U.citacao(e.trecho) : null,
@@ -525,25 +525,25 @@
   }
 
   function revisaoDesejo(e) {
-    const resumo = h('p', { class: 'extra-resumo' }, e.resumo || `Ela gostaria de ganhar: ${e.descricao || ''}`);
+    const resumo = h('p', { class: 'extra-resumo' }, e.resumo || `{Ela} gostaria de ganhar: ${e.descricao || ''}`);
     const id = U.novoId('pr-desejo');
     const descricao = h('input', {
       id, type: 'text', maxlength: '120', autocomplete: 'off', value: e.descricao || '',
       oninput: (ev) => {
         e.descricao = ev.target.value.trim();
-        e.resumo = `Ela gostaria de ganhar: ${e.descricao}`;
+        e.resumo = E.g(`{Ela} gostaria de ganhar: ${e.descricao}`);
         resumo.textContent = e.resumo;
       },
     });
     return [
       h('div', { class: 'item-topo' },
-        h('span', { class: 'tipo' }, h('span', { 'aria-hidden': 'true' }, '💬 '), 'Ela gostaria de ganhar'),
+        h('span', { class: 'tipo' }, h('span', { 'aria-hidden': 'true' }, '💬 '), '{Ela} gostaria de ganhar'),
         e.certeza ? selo(e.certeza) : null),
       resumo,
       e.certeza === 'inferencia'
-        ? h('p', { class: 'dica' }, '🔵 É uma interpretação (ela não disse com essas palavras que quer). Guarde só se fizer sentido para você.')
+        ? h('p', { class: 'dica' }, '🔵 É uma interpretação ({ela} não disse com essas palavras que quer). Guarde só se fizer sentido para você.')
         : null,
-      h('div', { class: 'form-item' }, U.campo('O que ela gostaria', descricao)),
+      h('div', { class: 'form-item' }, U.campo('O que {ela} gostaria', descricao)),
       e.trecho ? U.citacao(e.trecho) : null,
     ];
   }

@@ -56,7 +56,7 @@
       }
       return;
     }
-    u.falar('A pergunta está em Registrar. Escreva o que ela respondeu e toque em Organizar.');
+    u.falar('A pergunta está em Registrar. Escreva o que {ela} respondeu e toque em Organizar.');
   }
 
   // ---------------------------------------------------------------- o cartão (Hoje e tela)
@@ -183,22 +183,22 @@
     }
     if (feita) {
       if (extra.recusou) {
-        partes.push(h('p', null, 'Ela preferiu não responder, e tudo bem. Esse assunto descansa um tempo nas sugestões.'));
+        partes.push(h('p', null, '{Ela} preferiu não responder, e tudo bem. Esse assunto descansa um tempo nas sugestões.'));
       } else if (extra.resposta) {
         partes.push(h('div', { class: 'entrada-topo' }, extra.certeza ? selo(extra.certeza) : null,
-          h('span', { class: 'entrada-texto' }, 'O que ela respondeu:')), u.citacao(extra.resposta));
+          h('span', { class: 'entrada-texto' }, 'O que {ela} respondeu:')), u.citacao(extra.resposta));
       } else {
         partes.push(h('p', { class: 'sutil' }, 'Sem resposta escrita: a pergunta fica marcada como feita.'));
       }
       if (extra.trilha === 'nos_dois') {
         partes.push(h('p', { class: 'dica' }, h('span', { 'aria-hidden': 'true' }, '💞 '),
-          'É o que ela pensa sobre vocês dois: aparece na área Eu, ao lado do que você achou do mês, e fica fora da IA.'));
+          'É o que {ela} pensa sobre vocês dois: aparece na área Eu, ao lado do que você achou do mês, e fica fora da IA.'));
       }
       // Uma pergunta não é algo que ela disse: se as regras tiraram item da frase da pergunta, avisa.
       const itens = lista(ctx && ctx.revisao && ctx.revisao.itens);
       if (itens.some((it) => it && !it._removido && it.trecho === extra.trecho && it.tipo !== 'nota')) {
         partes.push(h('p', { class: 'nota-cuidado' },
-          'A pergunta em si não é algo que ela disse: confira os itens tirados da frase da pergunta e remova o que não for dela.'));
+          'A pergunta em si não é algo que {ela} disse: confira os itens tirados da frase da pergunta e remova o que não for {dela}.'));
       }
     } else {
       partes.push(h('p', { class: 'sutil' }, 'Confirmando, ela entra em “Guardadas para perguntar” e o Hoje lembra dela.'));
@@ -248,10 +248,10 @@
     }, 'botao botao-texto botao-perigo-texto');
     let resposta;
     if (l.recusou) {
-      resposta = h('p', { class: 'sutil' }, 'Ela preferiu não responder.');
+      resposta = h('p', { class: 'sutil' }, '{Ela} preferiu não responder.');
     } else if (l.resposta) {
       resposta = [h('div', { class: 'entrada-topo' }, l.certeza ? selo(l.certeza) : null,
-        h('span', { class: 'sutil' }, 'O que ela respondeu:')), u.citacao(l.resposta)];
+        h('span', { class: 'sutil' }, 'O que {ela} respondeu:')), u.citacao(l.resposta)];
     } else {
       resposta = h('p', { class: 'sutil' }, 'Sem resposta registrada.');
     }
@@ -308,8 +308,8 @@
 
   function secaoCategoria(c, recarregar) {
     let explica = `Para conhecer ${c.sobre}.`;
-    if (c.trilha === 'nos_dois') explica = 'Perguntas para fazer a ela sobre vocês dois. A resposta é dela e aparece na área Eu, ao lado do seu check-in.';
-    if (c.trilha === 'apoio') explica = 'Perguntas leves, que eu só sugiro em dias difíceis, quando você ainda não sabe o que a ajuda.';
+    if (c.trilha === 'nos_dois') explica = 'Perguntas para fazer a {ela} sobre vocês dois. A resposta é {dela} e aparece na área Eu, ao lado do seu check-in.';
+    if (c.trilha === 'apoio') explica = 'Perguntas leves, que eu só sugiro em dias difíceis, quando você ainda não sabe o que {a} ajuda.';
     return h('details', { class: 'mais-detalhes' },
       h('summary', null, h('span', { 'aria-hidden': 'true' }, `${c.emoji} `), `${c.nome} · ${c.feitas} de ${c.total} já perguntadas`),
       h('p', { class: 'sutil' }, explica),
@@ -328,7 +328,7 @@
     }
     const momento = dados.momento || {};
     let texto = 'Nenhuma pergunta com motivo para sugerir agora. A lista abaixo continua à mão.';
-    if (momento.sensivel) texto = `Hoje não sugiro perguntas profundas. ${momento.texto || ''} Cuidar dela vem antes.`;
+    if (momento.sensivel) texto = `Hoje não sugiro perguntas profundas. ${momento.texto || ''} Cuidar {dela} vem antes.`;
     else if (dados.proxima_em) texto = `A próxima sugestão vem a partir de ${u.dataBr(dados.proxima_em)}. Se quiser, escolha uma da lista abaixo.`;
     return u.secao('✨ Para agora', u.vazioPequeno(texto.replace(/\s+/g, ' ').trim()));
   }
@@ -337,10 +337,10 @@
     return h('details', { class: 'mais-detalhes' },
       h('summary', null, 'Como eu escolho a pergunta'),
       h('ul', null,
-        h('li', null, 'Começo pelo que você ainda sabe pouco sobre ela (o que já está registrado conta).'),
-        h('li', null, 'Uso o que ela contou nos últimos 14 dias: se falou do trabalho, talvez uma pergunta sobre futuro ou valores.'),
+        h('li', null, 'Começo pelo que você ainda sabe pouco sobre {ela} (o que já está registrado conta).'),
+        h('li', null, 'Uso o que {ela} contou nos últimos 14 dias: se falou do trabalho, talvez uma pergunta sobre futuro ou valores.'),
         h('li', null, `Nunca repito uma pergunta, e sugiro no máximo uma nova a cada ${dias} ${u.plural(dias, 'dia', 'dias')} (dá para mudar em Ajustes).`),
-        h('li', null, 'Se ela anda num momento difícil, nada de perguntas profundas: no máximo algo leve, e só quando você ainda não sabe o que a ajuda.'),
+        h('li', null, 'Se {ela} anda num momento difícil, nada de perguntas profundas: no máximo algo leve, e só quando você ainda não sabe o que {a} ajuda.'),
         h('li', null, 'Perto do fim do mês, uma pergunta sobre vocês dois, para a sua reflexão do mês.'),
         h('li', null, 'As respostas guardadas são trechos do que você escreveu: nada é inventado.')));
   }
@@ -357,7 +357,7 @@
     const feitas = lista(dados.feitas);
     const guardadas = lista(dados.guardadas);
     u.anexar(main,
-      u.cabecalho('Perguntas', 'Para conhecer melhor quem ela é, e ouvir o que ela pensa sobre vocês dois. Você decide se e quando perguntar.', '💬'),
+      u.cabecalho('Perguntas', 'Para conhecer melhor quem {ela} é, e ouvir o que {ela} pensa sobre vocês dois. Você decide se e quando perguntar.', '💬'),
       secaoAgora(dados, recarregar),
       guardadas.length
         ? u.secao(`🙋 Guardadas para perguntar (${guardadas.length})`,
@@ -366,7 +366,7 @@
       u.secao('📖 Já perguntadas',
         feitas.length
           ? h('ul', { class: 'lista-entradas' }, feitas.map((l) => linhaFeita(l, recarregar)))
-          : u.vazioPequeno('Nenhuma ainda. Quando perguntar, toque em “Perguntei” e registre o que ela respondeu.')),
+          : u.vazioPequeno('Nenhuma ainda. Quando perguntar, toque em “Perguntei” e registre o que {ela} respondeu.')),
       u.secao('📚 Todas as perguntas',
         h('p', { class: 'sutil' }, '“Vou perguntar” guarda para depois; “Perguntei” abre Registrar com a pergunta.'),
         lista(dados.categorias).map((c) => secaoCategoria(c, recarregar)),
@@ -407,7 +407,7 @@
       h('p', { class: 'sutil' }, 'O cartão “💬 Conheça melhor” do Hoje.'),
       form,
       h('label', { class: 'opcao-linha', for: 'aj-perguntas-nos-dois' }, nosDois,
-        h('span', null, 'Incluir perguntas para ela sobre vocês dois (perto do fim do mês, para a reflexão da área Eu)')));
+        h('span', null, 'Incluir perguntas para {ela} sobre vocês dois (perto do fim do mês, para a reflexão da área Eu)')));
   }
 
   // ---------------------------------------------------------------- encaixe

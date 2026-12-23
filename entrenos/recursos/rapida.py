@@ -62,11 +62,11 @@ TEXTO_GRANDE = "A anotação ficou grande demais. Que tal organizar em mais de u
 DATA_INVALIDA = "A data precisa ser um dia válido (AAAA-MM-DD), de hoje para trás."
 CAMPOS_INVALIDOS = "Só dá para mudar o texto, a data e a caixinha 🔒 da anotação."
 DEMAIS = (f"Já são {MAX_RASCUNHOS} anotações esperando. Organize ou apague algumas antes de guardar mais.")
-SEM_RASCUNHO = "Não encontrei essa anotação. Talvez ela já tenha sido organizada ou apagada."
+SEM_RASCUNHO = "Não encontrei essa anotação. Talvez já tenha sido organizada ou apagada."
 REGISTRO_INVALIDO = "Esse registro não existe (talvez tenha sido apagado)."
-NAO_E_ESTA = ("A anotação continua na lista: o registro salvo ficou bem diferente dela. Se ela já foi "
+NAO_E_ESTA = ("A anotação continua na lista: o registro salvo ficou bem diferente do que estava anotado. Se já foi "
               "organizada, toque em “Tirar da lista”.")
-ANTES_DA_ANOTACAO = "A anotação continua na lista: esse registro é de antes dela."
+ANTES_DA_ANOTACAO = "A anotação continua na lista: esse registro é anterior."
 
 
 # ================================================================ ajudantes
@@ -221,7 +221,7 @@ def cartoes_hoje(banco: Any, referencia: date) -> list[dict]:
     relevancia = 40 + min(20, mais_antiga["dias"] * 3) + min(6, n)
     if urgentes:
         quando = "hoje" if any(v["urgente"] == "hoje" for v in urgentes) else "amanhã"
-        texto += f" ({'ela fala' if n == 1 else 'uma fala'} de {quando})"
+        texto += f" ({'fala' if n == 1 else 'uma fala'} de {quando})"
         u = next(v for v in urgentes if (v["urgente"] == "hoje") == (quando == "hoje"))
         expressao = next((d["expressao"] for d in u["datas"] if d["dias"] in (0, 1) and d["precisao"] == "dia"), None)
         if expressao:
