@@ -239,7 +239,7 @@ PERGUNTAS: tuple[Pergunta, ...] = (
     # ------------------------------------------------------------ Relacionamentos (60-79)
     Pergunta(60, "relacionamentos", "Quem é a pessoa que mais te entende sem você precisar explicar?", 1,
              ("amig", "irma")),
-    Pergunta(61, "relacionamentos", "Qual amizade marcou a sua vida, e o que ela te ensinou?", 2, ("amig",)),
+    Pergunta(61, "relacionamentos", "Qual amizade marcou a sua vida, e o que essa amizade te ensinou?", 2, ("amig",)),
     Pergunta(62, "relacionamentos", "O que você aprendeu sobre amor observando a sua família?", 3, ("famil",)),
     Pergunta(63, "relacionamentos", "Tem alguém com quem você perdeu o contato e de quem sente saudade?", 2,
              ("amig", "saudad")),
@@ -424,7 +424,7 @@ _RE_MARCA_ANTES = re.compile(
 _RE_RECUSA = re.compile(
     r"\b(?:nao|n)\s+quis\s+(?:responder|falar|comentar|entrar)|\bpreferiu\s+nao\s+(?:responder|falar|comentar)"
     r"|\bmudou\s+de\s+assunto|\bnao\s+respondeu|\bficou\s+sem\s+responder|\bdesconversou|\bfugiu\s+do\s+assunto"
-    r"|\bficou\s+(?:quieta|calada|em\s+silencio)"
+    r"|\bficou\s+(?:quiet[ao]|calad[ao]|em\s+silencio)"
     r"|\bdisse\s+que\s+nao\s+queria\s+falar|\bnao\s+quer\s+falar\s+(?:disso|sobre)"
     r"|\bpediu\s+(?:pra|para)\s+(?:falar|conversar)\s+(?:disso\s+|sobre\s+isso\s+)?(?:outra\s+hora|depois)")
 _PALAVRAS_DELA = frozenset({"ela", "namorada", "mozao", "amor"})

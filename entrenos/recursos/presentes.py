@@ -1888,7 +1888,7 @@ def _rota_ocultar_ideia(nucleo: Any, pedido: Any, banco: Any) -> dict:
     ideias, _ = _ideias_e_recusas(b, _momento(b))
     ideia = next((i for i in ideias if pedido.id in i["item_ids"]), None)
     if ideia is None:
-        raise NaoEncontrado("Não encontrei essa ideia. Talvez ela já não apareça mais.")
+        raise NaoEncontrado("Não encontrei essa ideia. Talvez já não apareça mais.")
     registros = {i.id: i.registro_id for i in b.d.itens}
     ja = {o["ref"] for o in b.ocultos if o["tipo"] == "ideia"}
     with banco.transacao():

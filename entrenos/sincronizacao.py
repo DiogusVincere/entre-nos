@@ -54,6 +54,7 @@ from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
 from . import banco as _banco
 from . import config as cfg
+from . import genero
 from . import recursos
 from .cofre import _parametros_validos, problema_do_pin
 from .modelos import para_json
@@ -124,8 +125,10 @@ ARQUIVO_ANTIGO = ("Um arquivo de sincronização no Google Drive é mais antigo 
 SENHA_IGUAL_AO_PIN = ("Essa senha de sincronização é igual ao PIN deste diário. Quem descobrir uma (testando senhas "
                       "nos arquivos do Drive, por exemplo) fica sabendo a outra, e o PIN também abre as cópias do "
                       "diário. O melhor é usar outra frase (como a sugerida aqui).")
-RECURSO_FORA = ("Uma parte do Entre Nós não abriu neste aparelho; os dados dela ficam para a próxima "
+RECURSO_FORA = ("Uma parte do Entre Nós não abriu neste aparelho; esses dados ficam para a próxima "
                 "sincronização.")
+GENERO_DIFERENTE = ("O diário do outro aparelho foi criado com a outra opção em “Quem você quer conhecer?”. Os dois "
+                    "precisam da mesma escolha (Ajustes) para juntar os registros.")
 
 
 class SenhaSyncErrada(Exception):
@@ -999,7 +1002,7 @@ def preparar(banco: Any, chaves: Chaves, aj: dict, agora: str) -> tuple[str, byt
                "aparelho": aj["aparelho"], "nome": aj.get("nome") or "", "gerado_em": _segundos(agora),
                "exportacao": exportacao, "recursos_falhos": sorted(faltando), "ids": ids, "lapides": lapides,
                "dados_dela": {k: para_json(ajustes_banco.get(k)) for k in CAMPOS_DELA if ajustes_banco.get(k)},
-               "sequencia": aj["sequencia"], "vistos": _sequencias(aj)}
+               "genero": genero.do_banco(banco), "sequencia": aj["sequencia"], "vistos": _sequencias(aj)}
     return nome_do_arquivo(aj["aparelho"]), cifrar(chaves, payload)
 
 
@@ -1565,6 +1568,8 @@ def mesclar(banco: Any, chaves: Chaves, conteudo: bytes, *, proprio: str, agora:
         raise ArquivoSyncInvalido(ARQUIVO_TROCADO)
     if payload["aparelho"] == proprio:
         return {"proprio": True, "aparelho": proprio}
+    if (payload.get("genero") or genero.ELA) != genero.do_banco(banco):
+        raise ArquivoSyncInvalido(GENERO_DIFERENTE)
     sequencia = _numero(payload.get("sequencia"))
     if sequencia is not None and sequencia < _sequencias(ajustes(banco)).get(payload["aparelho"], 0):
         raise ArquivoSyncInvalido(ARQUIVO_ANTIGO)

@@ -120,7 +120,7 @@
             d.emoji ? `${d.emoji} ` : null,
             d.texto || '',
             d.data ? h('span', { class: 'sutil' }, ` · ${data(d.data)}`) : null,
-            lista(d.combina).length ? h('p', { class: 'dica' }, '💙 Combina com o que ela disse: ',
+            lista(d.combina).length ? h('p', { class: 'dica' }, '💙 Combina com o que {ela} disse: ',
               `“${d.combina[0].trecho}”`, d.combina[0].registro_id != null ? [' ', u.linkRegistro(d.combina[0].registro_id, 'ver')] : null) : null,
             d.registro_id != null ? [' ', u.linkRegistro(d.registro_id, 'ver registro')] : null,
             d.retorno_registro_id != null ? [' · ', u.linkRegistro(d.retorno_registro_id, 'quando você voltou ao assunto')] : null))))
@@ -152,9 +152,9 @@
       return b;
     });
     return h('div', { class: 'campo' },
-      h('p', { id: idLegenda, class: 'titulo-pequeno' }, 'Como você se sentiu presente com ela nesta semana?'),
+      h('p', { id: idLegenda, class: 'titulo-pequeno' }, 'Como você se sentiu presente com {ela} nesta semana?'),
       h('div', { class: 'opcoes', role: 'group', 'aria-labelledby': idLegenda }, botoes),
-      h('p', { class: 'dica' }, 'Só sua: nunca vira nota dela, e não aparece como número em lugar nenhum.'));
+      h('p', { class: 'dica' }, 'Só sua: nunca vira nota {dela}, e não aparece como número em lugar nenhum.'));
   }
 
   // ---------------------------------------------------------------- formulário de check-in (semanal e mensal)
@@ -268,7 +268,7 @@
       return;
     }
     const id = u.novoId('eu-intencao');
-    const entrada = h('input', { id, type: 'text', maxlength: '200', value: valor || '', placeholder: 'Ex.: notar o que a deixa feliz' });
+    const entrada = h('input', { id, type: 'text', maxlength: '200', value: valor || '', placeholder: 'Ex.: notar o que {a} deixa feliz' });
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const form = h('form', { class: ['form-item', 'form-intencao'], novalidate: true },
       u.campo('Minha intenção para o mês', entrada), erro,
@@ -303,10 +303,10 @@
       h('div', { class: 'entrada-topo' }, h('span', { class: 'chip' }, a.jeito_nome || 'Atitude'),
         h('span', { class: 'entrada-texto' }, a.texto)),
       combina ? h('p', { class: 'dica' }, h('span', { 'aria-hidden': 'true' }, '💙 '),
-        `Combina com o que ela disse que ajuda${combina.data ? ` (${data(combina.data)})` : ''}: `, selosDe(combina.certeza), ' ',
+        `Combina com o que {ela} disse que ajuda${combina.data ? ` (${data(combina.data)})` : ''}: `, selosDe(combina.certeza), ' ',
         `“${combina.trecho}”`, combina.registro_id != null ? [' ', u.linkRegistro(combina.registro_id, 'ver')] : null) : null,
       descompasso ? h('p', { class: 'dica' }, h('span', { 'aria-hidden': 'true' }, '🤔 '),
-        'Ela disse algo diferente sobre isso: ', `“${descompasso.trecho}”${fim(descompasso.trecho)} Como foi?`) : null,
+        '{Ela} disse algo diferente sobre isso: ', `“${descompasso.trecho}”${fim(descompasso.trecho)} Como foi?`) : null,
       h('p', { class: 'entrada-rodape sutil' }, data(a.data),
         a.registro_id != null ? [' · ', u.linkRegistro(a.registro_id, 'ver registro')] : null,
         aoApagar ? [' · ', botaoAcao('Apagar', 'botao botao-texto botao-perigo-texto', () => api('DELETE', `/eu/atitudes/${enc(a.id)}`), aoApagar)] : null));
@@ -315,11 +315,11 @@
   function formAtitude(recarregar) {
     const idTexto = u.novoId('eu-atitude');
     const idData = u.novoId('eu-atitude-data');
-    const texto = h('input', { id: idTexto, type: 'text', maxlength: '300', placeholder: 'Ex.: fiz um chá pra ela quando chegou cansada' });
+    const texto = h('input', { id: idTexto, type: 'text', maxlength: '300', placeholder: 'Ex.: fiz um chá pra {ela} quando chegou cansad{a}' });
     const quando = h('input', { id: idData, type: 'date', value: u.hojeIso(), max: u.hojeIso() });
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const form = h('form', { class: 'form-item', novalidate: true },
-      h('p', { class: 'sutil' }, 'Quase sempre elas aparecem sozinhas quando você registra “levei…”, “fiquei com ela…”. Aqui é para anotar direto.'),
+      h('p', { class: 'sutil' }, 'Quase sempre elas aparecem sozinhas quando você registra “levei…”, “fiquei com {ela}…”. Aqui é para anotar direto.'),
       u.campo('O que você fez', texto), u.campo('Quando', quando), erro,
       h('div', { class: 'acoes' }, h('button', { type: 'submit', class: 'botao botao-primario botao-pequeno' }, 'Guardar')));
     form.addEventListener('submit', async (ev) => {
@@ -343,10 +343,10 @@
 
   function formAdmiracao(recarregar) {
     const id = u.novoId('eu-admiracao');
-    const texto = h('input', { id, type: 'text', maxlength: '300', placeholder: 'Ex.: o jeito que ela cuida da avó' });
+    const texto = h('input', { id, type: 'text', maxlength: '300', placeholder: 'Ex.: o jeito que {ela} cuida da avó' });
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const form = h('form', { class: 'form-item', novalidate: true },
-      u.campo('O que você admira nela (uma linha)', texto), erro,
+      u.campo('O que você admira {nela} (uma linha)', texto), erro,
       h('div', { class: 'acoes' }, h('button', { type: 'submit', class: 'botao botao-primario botao-pequeno' }, 'Guardar')));
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -376,7 +376,7 @@
   }
 
   async function telaVisao(main, atual) {
-    topo(main, 'Eu', 'Como estou sendo com ela.', '🪞', '');
+    topo(main, 'Eu', 'Como estou sendo com {ela}.', '🪞', '');
     u.anexar(main, u.carregando());
     const v = (await api('GET', '/eu')) || {};
     if (!atual()) return;
@@ -404,8 +404,8 @@
     const mes = v.mes || {};
     u.anexar(main, h('div', { class: 'cartao' },
       h('h2', null, h('span', { 'aria-hidden': 'true' }, '📆 '), `Reflexão de ${mes.rotulo || 'mês'}`),
-      h('p', { class: 'sutil' }, mes.feito ? 'Feita. O espelho do mês e o que ela disse sobre vocês continuam lá.'
-        : 'O espelho do mês, a sua reflexão e, lado a lado, o que ela disse sobre vocês.'),
+      h('p', { class: 'sutil' }, mes.feito ? 'Feita. O espelho do mês e o que {ela} disse sobre vocês continuam lá.'
+        : 'O espelho do mês, a sua reflexão e, lado a lado, o que {ela} disse sobre vocês.'),
       h('div', { class: 'acoes' }, h('a', { href: `#eu/mes/${enc(mes.mes || '')}`, class: 'botao botao-secundario' }, mes.feito ? 'Ver o mês' : 'Abrir a reflexão'))));
     u.anexar(main, blocoIntencao(v.intencao || {}, recarregar));
     u.anexar(main, u.secao('🔍 Espelho desta semana', listaEspelho(v.espelho_semana,
@@ -426,13 +426,13 @@
     if (descompassos.length) {
       u.anexar(main, u.secao('🤔 Para pensar com carinho',
         h('ul', { class: 'lista-entradas' }, descompassos.map((d) => h('li', { class: 'entrada' },
-          h('p', { class: 'entrada-texto' }, d.texto), d.apoio ? h('p', { class: 'dica' }, 'Certeza do que ela disse: ', selosDe(d.apoio.certeza)) : null,
+          h('p', { class: 'entrada-texto' }, d.texto), d.apoio ? h('p', { class: 'dica' }, 'Certeza do que {ela} disse: ', selosDe(d.apoio.certeza)) : null,
           linksRegistros(d.registro_ids)))),
         h('p', { class: 'dica possibilidade' }, 'É uma pergunta, não uma cobrança: só você sabe como foi.')));
     }
     u.anexar(main, u.secao('🫶 Minhas atitudes',
       lista(v.atitudes).length ? h('ul', { class: 'lista-entradas' }, lista(v.atitudes).map((a) => itemAtitude(a, () => { u.avisar('Apagado.'); recarregar(); })))
-        : u.vazioPequeno('Nenhuma atitude anotada nos últimos 60 dias. Elas aparecem quando você registra algo como “levei café pra ela”.'),
+        : u.vazioPequeno('Nenhuma atitude anotada nos últimos 60 dias. Elas aparecem quando você registra algo como “levei café pra {ela}”.'),
       formAtitude(recarregar)));
     const aprendizados = lista(v.aprendizados);
     u.anexar(main, u.secao('💡 Aprendizados',
@@ -441,7 +441,7 @@
         lista(a.voltou).length ? h('p', { class: 'dica' }, `Voltou ${lista(a.voltou).length === 1 ? '1 vez' : `${lista(a.voltou).length} vezes`} nos últimos 30 dias.`) : null)))
         : u.vazioPequeno('Quando você escreve “aprendi que…” ou “da próxima vez…”, o aprendizado fica aqui e volta na hora certa.'),
       h('p', null, h('a', { href: '#eu/aprendizados' }, v.total_aprendizados ? `Ver todos (${v.total_aprendizados})` : 'Anotar um aprendizado'))));
-    u.anexar(main, u.secao('✨ O que eu admiro nela',
+    u.anexar(main, u.secao('✨ O que eu admiro {nela}',
       lista(v.admiracoes).length ? h('ul', { class: 'lista-simples' }, lista(v.admiracoes).map((a) => h('li', null, `“${a.texto}”`,
         h('span', { class: 'sutil' }, ` · ${data(a.data)}`),
         ' ', botaoAcao('Apagar', 'botao botao-texto botao-perigo-texto', () => api('DELETE', `/eu/admiracoes/${enc(a.id)}`), () => { u.avisar('Apagado.'); recarregar(); }))))
@@ -493,7 +493,7 @@
     return h('li', { class: 'entrada' },
       h('p', { class: 'sutil' }, x.pergunta || 'Pergunta sobre vocês dois', x.data ? ` · ${data(x.data)}` : ''),
       // Recusou: só isso (sem "a resposta está no registro"). Registro apagado: sem a frase nem o link.
-      x.recusou ? h('p', { class: 'dica' }, 'Ela preferiu não responder. Tudo bem.')
+      x.recusou ? h('p', { class: 'dica' }, '{Ela} preferiu não responder. Tudo bem.')
         : (x.resposta ? [selosDe(x.certeza), ' ', u.citacao(x.resposta)]
           : (x.registro_id != null ? h('p', { class: 'dica' }, 'A resposta está no registro.') : null)),
 
@@ -509,14 +509,14 @@
       partes.push(h('div', { class: 'cartao' }, h('h3', null, p.titulo),
         h('div', { class: 'grade-2' },
           h('div', null, h('h4', null, 'O que eu achei'), h('ul', { class: 'lista-entradas' }, lista(p.eu).map(itemEu))),
-          h('div', null, h('h4', null, 'O que ela disse'), h('ul', { class: 'lista-entradas' }, lista(p.ela).map(itemEla))))));
+          h('div', null, h('h4', null, 'O que {ela} disse'), h('ul', { class: 'lista-entradas' }, lista(p.ela).map(itemEla))))));
     });
     if (meus.length || dela.length) {
       partes.push(h('div', { class: 'grade-2' },
         h('div', null, h('h4', null, 'O que eu achei'), meus.length ? h('ul', { class: 'lista-entradas' }, meus.map(itemEu)) : u.vazioPequeno('Sem outras respostas suas neste mês.')),
-        h('div', null, h('h4', null, 'O que ela disse'), dela.length ? h('ul', { class: 'lista-entradas' }, dela.map(itemEla)) : u.vazioPequeno('Sem outras respostas dela neste mês.'))));
+        h('div', null, h('h4', null, 'O que {ela} disse'), dela.length ? h('ul', { class: 'lista-entradas' }, dela.map(itemEla)) : u.vazioPequeno('Sem outras respostas {dela} neste mês.'))));
     }
-    if (!pares.length && !meus.length && !dela.length) partes.push(u.vazioPequeno('Ainda não há check-ins seus nem respostas dela sobre vocês dois neste mês.'));
+    if (!pares.length && !meus.length && !dela.length) partes.push(u.vazioPequeno('Ainda não há check-ins seus nem respostas {dela} sobre vocês dois neste mês.'));
     if (lado.sugestao_pergunta) {
       partes.push(h('div', { class: 'nota-cuidado' },
         h('p', null, h('span', { 'aria-hidden': 'true' }, '💞 '), lado.sugestao_pergunta.porque),
@@ -527,7 +527,7 @@
   }
 
   async function telaMes(main, mes, atual) {
-    topo(main, 'Reflexão do mês', 'O espelho do mês, a sua reflexão e o que ela disse sobre vocês.', '📆', 'mes');
+    topo(main, 'Reflexão do mês', 'O espelho do mês, a sua reflexão e o que {ela} disse sobre vocês.', '📆', 'mes');
     u.anexar(main, u.carregando());
     const rota = RE_MES.test(mes || '') ? `/eu/mes?mes=${enc(mes)}` : '/eu/mes';
     const v = (await api('GET', rota)) || {};
@@ -546,7 +546,7 @@
       u.secao('🔍 Espelho do mês', listaEspelho(espelho.linhas),
         lista(espelho.tendencia).length ? h('details', { class: 'porque' }, h('summary', null, 'Ao longo dos meses'),
           h('ul', { class: 'lista-simples' }, lista(espelho.tendencia).map((t) => h('li', null, t)))) : null),
-      u.secao('💞 Lado a lado', h('p', { class: 'sutil' }, 'O que você respondeu nos check-ins e o que ela respondeu às perguntas sobre vocês dois (🟢 quando foi ela que disse).'),
+      u.secao('💞 Lado a lado', h('p', { class: 'sutil' }, 'O que você respondeu nos check-ins e o que {ela} respondeu às perguntas sobre vocês dois (🟢 quando foi {ela} que disse).'),
         blocoLadoALado(v.lado_a_lado || {})),
       u.secao('📝 Sua reflexão', v.pode_responder === false
         ? h('p', { class: 'dica' }, 'Este mês é antigo demais para responder agora.')
@@ -557,11 +557,11 @@
 
   function formAprendizado(valor, aoSalvar, rotuloBotao) {
     const id = u.novoId('eu-aprendizado');
-    const texto = h('textarea', { id, rows: '3', maxlength: '1000', value: valor || '', placeholder: 'Ex.: quando ela chega cansada, o melhor é deixar ela descansar' });
+    const texto = h('textarea', { id, rows: '3', maxlength: '1000', value: valor || '', placeholder: 'Ex.: quando {ela} chega cansad{a}, o melhor é deixar {ela} descansar' });
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const botao = h('button', { type: 'submit', class: 'botao botao-primario botao-pequeno' }, rotuloBotao);
     const form = h('form', { class: 'form-item', novalidate: true },
-      u.campo('O que você aprendeu', texto, 'Com “quando ela…” ou “se ela…”, ele volta sozinho quando um registro novo falar disso.'),
+      u.campo('O que você aprendeu', texto, 'Com “quando {ela}…” ou “se {ela}…”, ele volta sozinho quando um registro novo falar disso.'),
       erro, h('div', { class: 'acoes' }, botao));
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -590,7 +590,7 @@
         h('div', { class: 'item-topo' }, tipoRotulo('💡', 'Aprendizado'), a.data ? h('span', { class: 'sutil' }, data(a.data)) : null),
         h('p', { class: 'alerta-texto' }, a.texto),
         lista(a.gatilhos).length ? h('p', { class: 'dica' }, 'Volta quando: ', lista(a.gatilhos).join(', '), '.')
-          : h('p', { class: 'dica' }, 'Sem gatilho: para ele voltar sozinho, use “quando ela…” ou “se ela…”.'),
+          : h('p', { class: 'dica' }, 'Sem gatilho: para ele voltar sozinho, use “quando {ela}…” ou “se {ela}…”.'),
         a.trecho ? u.citacao(a.trecho) : null,
         lista(a.voltou).length ? h('details', { class: 'porque' }, h('summary', null, `Voltou ${lista(a.voltou).length === 1 ? '1 vez' : `${lista(a.voltou).length} vezes`} nos últimos 30 dias`),
           h('ul', { class: 'lista-simples' }, lista(a.voltou).map((x) => h('li', null, data(x.data), ': ', x.trecho ? `“${x.trecho}”` : '',
@@ -616,7 +616,7 @@
   }
 
   async function telaAprendizados(main, atual) {
-    topo(main, 'Aprendizados', 'O que você aprendeu com ela, para voltar na hora certa (na revisão e no Hoje).', '💡', 'aprendizados');
+    topo(main, 'Aprendizados', 'O que você aprendeu com {ela}, para voltar na hora certa (na revisão e no Hoje).', '💡', 'aprendizados');
     const recarregar = () => navegar('#eu/aprendizados');
     u.anexar(main, h('details', { class: 'cartao mais-detalhes' }, h('summary', null, '➕ Anotar um aprendizado'),
       formAprendizado('', async (t) => {
@@ -628,7 +628,7 @@
     if (!atual()) return;
     tirarCarregando(main);
     u.anexar(main, itens.length ? h('ul', { class: 'lista-cartoes' }, itens.map((a) => cartaoAprendizado(a, recarregar)))
-      : u.estadoVazio('Nenhum aprendizado ainda. Quando você registrar “aprendi que quando ela chega cansada…”, ele aparece aqui.'));
+      : u.estadoVazio('Nenhum aprendizado ainda. Quando você registrar “aprendi que quando {ela} chega cansad{a}…”, ele aparece aqui.'));
   }
 
   // ---------------------------------------------------------------- tela: desentendimentos (só a sua parte)
@@ -656,21 +656,21 @@
     const quando = h('input', { id: idData, type: 'date', value: u.hojeIso(), max: u.hojeIso() });
     const [cAconteceu, aconteceu] = campoTexto('O que aconteceu', '', 'Em poucas palavras, do seu jeito.');
     const [cSenti, senti] = campoTexto('O que eu senti', '');
-    const [cEla, ela] = campoTexto('O que ela pode ter sentido', '', '🔵 É o que você imagina, até ela dizer.');
+    const [cEla, ela] = campoTexto('O que {ela} pode ter sentido', '', '🔵 É o que você imagina, até {ela} dizer.');
     const idDisse = u.novoId('eu-rep-disse');
     const disse = h('input', { id: idDisse, type: 'checkbox' });
     const [cFaria, faria] = campoTexto('O que eu faria diferente', '');
     const [cReparo, reparo] = campoTexto('O que fiz para reparar (se fiz)', '');
     const idTema = u.novoId('eu-rep-tema');
-    const tema = h('input', { id: idTema, type: 'text', maxlength: '200', placeholder: 'Ex.: a mãe dela, o celular, horários' });
+    const tema = h('input', { id: idTema, type: 'text', maxlength: '200', placeholder: 'Ex.: a mãe {dela}, o celular, horários' });
     const idConv = u.novoId('eu-rep-conv');
     const conversamos = h('select', { id: idConv },
       h('option', { value: '' }, 'Ainda não sei'), h('option', { value: 'sim' }, 'Sim'), h('option', { value: 'nao' }, 'Ainda não'));
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const form = h('form', { class: 'form-item', novalidate: true },
-      h('p', { class: 'sutil' }, 'Só a sua parte: não existe campo para o que ela errou. É para você entender e cuidar, não para julgar.'),
+      h('p', { class: 'sutil' }, 'Só a sua parte: não existe campo para o que {ela} errou. É para você entender e cuidar, não para julgar.'),
       u.campo('Quando', quando), cAconteceu, cSenti, cEla,
-      h('label', { class: 'opcao-linha', for: idDisse }, disse, h('span', null, 'Ela me disse isso (🟢)')),
+      h('label', { class: 'opcao-linha', for: idDisse }, disse, h('span', null, '{Ela} me disse isso (🟢)')),
       cFaria, cReparo, u.campo('Tema (opcional)', tema, 'Ajuda a perceber quando um assunto volta.'),
       radiosIntensidade(intensidade, (v) => { intensidade = v; }),
       u.campo('Vocês conversaram depois?', conversamos), erro,
@@ -708,7 +708,7 @@
     const [cSenti, senti] = campoTexto('O que eu senti', r.eu_senti);
     const [cFaria, faria] = campoTexto('O que eu faria diferente', r.faria_diferente);
     const [cReparo, reparo] = campoTexto('O que fiz para reparar', r.reparo);
-    const [cEla, ela] = campoTexto('O que ela pode ter sentido', r.ela_pode_ter_sentido, '🔵 Até ela dizer, é o que você imagina.');
+    const [cEla, ela] = campoTexto('O que {ela} pode ter sentido', r.ela_pode_ter_sentido, '🔵 Até {ela} dizer, é o que você imagina.');
     const idDisse = u.novoId('eu-rep-disse');
     const disse = h('input', { id: idDisse, type: 'checkbox', checked: r.ela_certeza === 'confirmado' });
     const idTema = u.novoId('eu-rep-tema');
@@ -750,7 +750,7 @@
         r.trecho ? u.citacao(r.aconteceu) : h('p', { class: 'alerta-texto' }, r.aconteceu),
         h('dl', { class: 'lista-definicoes' },
           r.eu_senti ? [h('dt', null, 'O que eu senti'), h('dd', null, r.eu_senti)] : null,
-          r.ela_pode_ter_sentido ? [h('dt', null, 'O que ela pode ter sentido'), h('dd', null, selo(r.ela_certeza || 'inferencia'), ' ', r.ela_pode_ter_sentido)] : null,
+          r.ela_pode_ter_sentido ? [h('dt', null, 'O que {ela} pode ter sentido'), h('dd', null, selo(r.ela_certeza || 'inferencia'), ' ', r.ela_pode_ter_sentido)] : null,
           r.faria_diferente ? [h('dt', null, 'O que eu faria diferente'), h('dd', null, r.faria_diferente)] : null,
           r.reparo ? [h('dt', null, 'O reparo'), h('dd', null, r.reparo)] : null,
           h('dt', null, 'Conversaram?'), h('dd', null, r.conversamos === true ? 'Sim 💙' : (r.conversamos === false ? 'Ainda não' : 'Ainda não sei'))),
@@ -953,7 +953,7 @@
 
     return [
       h('div', { class: 'item-topo' }, tipoRotulo('💡', 'Aprendizado seu')),
-      u.campo('O aprendizado', caixa, volta.length ? `Vai voltar quando um registro falar de: ${volta.join(', ')}.` : 'Com “quando ela…”, ele volta sozinho na hora certa.'),
+      u.campo('O aprendizado', caixa, volta.length ? `Vai voltar quando um registro falar de: ${volta.join(', ')}.` : 'Com “quando {ela}…”, ele volta sozinho na hora certa.'),
       u.citacao(e.trecho), rodapeEu(),
     ];
   }
@@ -973,14 +973,14 @@
       radiosIntensidade(e.intensidade || 1, (v) => { e.intensidade = v; if (ctx && ctx.redesenhar) u.falar(`Intensidade ${v}.`); }),
       u.campo('O que eu senti', senti),
       u.campo('O que eu faria diferente', faria),
-      e.ela_pode_ter_sentido ? h('p', { class: 'dica' }, 'O que ela pode ter sentido: ', selo(e.ela_certeza || 'inferencia'), ' ', `“${e.ela_pode_ter_sentido}”`) : null,
+      e.ela_pode_ter_sentido ? h('p', { class: 'dica' }, 'O que {ela} pode ter sentido: ', selo(e.ela_certeza || 'inferencia'), ' ', `“${e.ela_pode_ter_sentido}”`) : null,
       e.reparo ? h('p', { class: 'dica' }, `O reparo: “${e.reparo}”`) : null,
-      h('p', { class: 'dica' }, 'Não existe campo para o que ela errou: é só a sua parte. Depois de uns dias, o Hoje pergunta se vocês conversaram.'),
+      h('p', { class: 'dica' }, 'Não existe campo para o que {ela} errou: é só a sua parte. Depois de uns dias, o Hoje pergunta se vocês conversaram.'),
     ];
   }
 
   function revisaoAdmiracao(e) {
-    return [h('div', { class: 'item-topo' }, tipoRotulo('✨', 'Algo que você admira nela')),
+    return [h('div', { class: 'item-topo' }, tipoRotulo('✨', 'Algo que você admira {nela}')),
       h('p', { class: 'extra-resumo' }, e.texto || e.resumo), u.citacao(e.trecho), rodapeEu()];
   }
 

@@ -380,7 +380,7 @@ class TestHoje(BaseNucleo):
     def test_amanha(self):
         self.anotar("ela tem entrevista amanha")
         [c] = self.cartoes()
-        self.assertEqual((c["texto"], c["relevancia"]), ("📝 1 anotação para organizar (ela fala de amanhã)", 76))
+        self.assertEqual((c["texto"], c["relevancia"]), ("📝 1 anotação para organizar (fala de amanhã)", 76))
 
     def test_anotada_hoje(self):
         self.anotar("ela começou a pintar")

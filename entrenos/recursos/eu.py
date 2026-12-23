@@ -44,6 +44,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Iterable
 
 from ..banco import NaoEncontrado
+from ..genero import sobre_ele
 from ..modelos import Certeza
 from ..regras.categorias import classificar
 from ..regras.certeza import classificar_certeza
@@ -919,6 +920,14 @@ ESTADOS: dict[str, str] = {
     "feliz": "feliz", "animad": "animada", "empolgad": "empolgada", "esgotad": "esgotada",
     "morta de cansaco": "morta de cansaço",
 }
+
+
+def _estado(raiz: str) -> str:
+    """O estado como se lê: "cansada", ou "cansado" num diário sobre ele."""
+    rotulo = ESTADOS.get(raiz, raiz)
+    return re.sub(r"(?<=[dtvsrh])a\b", "o", rotulo) if sobre_ele() else rotulo
+
+
 # Estados que dizem a mesma coisa: "ela chegou exausta" faz voltar o "quando ela chega cansada".
 _SINONIMOS_ESTADO: dict[str, tuple[str, ...]] = {
     "cansad": ("exaust", "esgotad", "morta de cansaco"), "exaust": ("cansad", "esgotad", "morta de cansaco"),
@@ -1070,7 +1079,7 @@ def casar_gatilhos(g: dict, texto: str | _Analisado, itens: Iterable[Any] = ()) 
             fr = fr or next((f for f in frases_ if _estado_dela_na_frase(parecido, f)), None)
             if parecido in estados_itens or fr is not None:
                 pontos += 3
-                motivos.append(f"ela está {ESTADOS[parecido]}")
+                motivos.append(f"ela está {_estado(parecido)}")
                 marcar(fr)
                 algum_estado = True
                 break
@@ -1930,7 +1939,7 @@ def _registros_recentes(banco: Any, desde: date, ate: date, fora: set[int] | Non
 
 def rotulos_gatilhos(g: dict) -> list[str]:
     """Os gatilhos como a tela mostra: "ela cansada", "“trabalho”", "Família" (nunca a raiz "cansad")."""
-    return ([f"ela {ESTADOS.get(e, e)}" for e in g.get("estados", [])] + [f"“{t}”" for t in g.get("termos", [])]
+    return ([f"ela {_estado(e)}" for e in g.get("estados", [])] + [f"“{t}”" for t in g.get("termos", [])]
             + list(g.get("categorias", [])))
 
 

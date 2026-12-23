@@ -37,7 +37,7 @@
   ];
 
   const CERTEZAS = {
-    confirmado: { emoji: '🟢', nome: 'Confirmado', explica: 'ela disse, com as palavras dela' },
+    confirmado: { emoji: '🟢', nome: 'Confirmado', explica: '{ela} disse, com as palavras {dela}' },
     observado: { emoji: '🟡', nome: 'Observado', explica: 'você viu ou percebeu' },
     inferencia: { emoji: '🔵', nome: 'Inferência', explica: 'hipótese, ainda sem confirmação' },
     incerto: { emoji: '🔴', nome: 'Incerto', explica: 'antigo ou contraditório; vale confirmar' },
@@ -50,7 +50,7 @@
     restricao: ['⚠️', 'Restrição'],
     evento: ['📌', 'Acontecimento'],
     data_importante: ['🎂', 'Data importante'],
-    estado: ['🌦️', 'Como ela está'],
+    estado: ['🌦️', 'Como {ela} está'],
     padrao: ['🔁', 'Costuma acontecer'],
     apoio: ['🤝', 'O que ajuda'],
     pendencia: ['⏳', 'Assunto em aberto'],
@@ -84,20 +84,20 @@
   const GRUPOS_PREFERENCIA = [
     ['gosta', '💚', 'Gosta', null],
     ['nao_gosta', '🚫', 'Não gosta', null],
-    ['restricoes', '⚠️', 'Restrições', 'alergias e o que ela não pode'],
-    ['comentou_uma_vez', '💬', 'Comentou uma vez', 'ainda não dá para dizer que ela gosta'],
+    ['restricoes', '⚠️', 'Restrições', 'alergias e o que {ela} não pode'],
+    ['comentou_uma_vez', '💬', 'Comentou uma vez', 'ainda não dá para dizer que {ela} gosta'],
     ['incertos', '🔴', 'Vale confirmar', 'antigo ou contraditório'],
   ];
   const GRUPOS_COMO_ESTA = [
-    ['situacao_atual', '🌦️', 'Como ela anda (últimos 14 dias)'],
+    ['situacao_atual', '🌦️', 'Como {ela} anda (últimos 14 dias)'],
     ['o_que_ajuda', '🤝', 'O que costuma ajudar'],
-    ['o_que_nao_gosta', '🙅', 'O que ela não quer nesses momentos'],
+    ['o_que_nao_gosta', '🙅', 'O que {ela} não quer nesses momentos'],
     ['ultimos_acontecimentos', '📌', 'Últimos acontecimentos'],
   ];
   const ABAS_ELA = [
     { id: 'pessoas', emoji: '👥', nome: 'Pessoas' },
     { id: 'preferencias', emoji: '💚', nome: 'Preferências' },
-    { id: 'como', emoji: '🌦️', nome: 'Como ela está' },
+    { id: 'como', emoji: '🌦️', nome: 'Como {ela} está' },
   ];
 
   const ICONES_DATA = {
@@ -112,17 +112,17 @@
     'colega de trabalho', 'professora', 'professor', 'orientadora', 'orientador', 'terapeuta',
     'psicóloga', 'médica', 'médico', 'ex', 'pet',
   ];
-  const HUMORES = ['feliz', 'animada', 'tranquila', 'empolgada', 'cansada', 'preocupada',
-    'ansiosa', 'nervosa', 'triste', 'chateada', 'estressada'];
+  const HUMORES = ['feliz', 'animad{a}', 'tranquil{a}', 'empolgad{a}', 'cansad{a}', 'preocupad{a}',
+    'ansios{a}', 'nervos{a}', 'triste', 'chatead{a}', 'estressad{a}'];
 
   const EXEMPLOS_BUSCA = [
-    'O que eu sei sobre a família dela?',
-    'Qual é a comida que ela mais gosta?',
-    'O que ela gosta de fazer quando está estressada?',
-    'Quais são as pessoas mais importantes para ela?',
-    'Ela já falou alguma coisa sobre presentes?',
-    'O que ela falou sobre a viagem?',
-    'Quando ela comentou sobre o trabalho?',
+    'O que eu sei sobre a família {dela}?',
+    'Qual é a comida que {ela} mais gosta?',
+    'O que {ela} gosta de fazer quando está estressad{a}?',
+    'Quais são as pessoas mais importantes para {ela}?',
+    '{Ela} já falou alguma coisa sobre presentes?',
+    'O que {ela} falou sobre a viagem?',
+    'Quando {ela} comentou sobre o trabalho?',
   ];
 
   const ANTECEDENCIAS_COMUNS = [60, 30, 15, 7, 3, 2, 1];
@@ -135,7 +135,7 @@
 
   const PIN_MINIMO = 6;
   const POR_PAGINA = 30;
-  const VAZIO = 'Ainda não há nada aqui. Que tal registrar algo que ela te contou hoje?';
+  const VAZIO = 'Ainda não há nada aqui. Que tal registrar algo que {ela} te contou hoje?';
   const CHAVE_TOKEN = 'entrenos.token';
   const CHAVE_TEMA = 'entrenos.tema';
   const MENSAGENS_HTTP = {
@@ -189,6 +189,7 @@
   const estado = {
     modo: 'inicio',          // inicio | portao | app
     modoApp: null,           // 'servidor' (o computador) | 'navegador' (Pyodide no Worker), seção 21
+    generoNovo: 'ela',       // a escolha do primeiro uso, antes de existir a configuração
     tela: null,              // a tela do portão desenhada agora ('bloqueio', 'preparando'...)
     servidor: null,          // resposta de GET /api/estado
     config: null,            // resposta de GET /api/config
@@ -242,19 +243,33 @@
   /* Cria um elemento. Textos entram sempre como nós de texto (seguro contra HTML).
    * props: class (texto ou lista), on<evento> (função), aria-* e data-*, value/checked
    * (aplicados depois dos filhos, para <select>), demais viram atributos. */
+  // O diário é sobre ela (o padrão) ou sobre ele (ajuste "genero"). Os textos daqui que falam da pessoa
+  // usam {ela}, {dela}, {nela} e {a} (cansad{a}); g() troca, e h() já chama g() em todo texto e atributo,
+  // menos em `value` (o que a pessoa digitou). "ela" sem chaves é outra coisa (a cópia, a IA).
+  const MASCULINO = { ela: 'ele', Ela: 'Ele', dela: 'dele', nela: 'nele', a: 'o' };
+
+  function sobreEle() {
+    return (estado.config ? estado.config.genero : estado.generoNovo) === 'ele';
+  }
+
+  function g(texto) {
+    const ele = sobreEle();
+    return String(texto).replace(/\{(ela|Ela|dela|nela|a)\}/g, (_, p) => (ele ? MASCULINO[p] : p));
+  }
+
   function h(tag, props, ...filhos) {
     const el = document.createElement(tag);
     const depois = [];
     for (const [k, v] of Object.entries(props || {})) {
       if (k.startsWith('aria-') || k.startsWith('data-')) {
-        if (v != null) el.setAttribute(k, String(v));
+        if (v != null) el.setAttribute(k, g(v));
         continue;
       }
       if (v == null || v === false) continue;
       if (k === 'class') el.className = Array.isArray(v) ? v.filter(Boolean).join(' ') : v;
       else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
       else if (k === 'value' || k === 'checked') depois.push([k, v]);
-      else el.setAttribute(k, v === true ? '' : String(v));
+      else el.setAttribute(k, v === true ? '' : g(v));
     }
     anexar(el, filhos);
     for (const [k, v] of depois) el[k] = v;
@@ -264,7 +279,7 @@
   function anexar(el, filhos) {
     for (const f of filhos.flat(Infinity)) {
       if (f == null || f === false || f === '') continue;
-      el.appendChild(f instanceof Node ? f : document.createTextNode(String(f)));
+      el.appendChild(f instanceof Node ? f : document.createTextNode(g(f)));
     }
   }
 
@@ -850,16 +865,16 @@
     const regiao = $('#falar');
     if (!regiao) return;
     regiao.textContent = '';
-    setTimeout(() => { regiao.textContent = texto; }, 50);
+    setTimeout(() => { regiao.textContent = g(texto); }, 50);
   }
 
   function confirmar({ titulo, texto, ok = 'Confirmar', cancelar = 'Cancelar', perigo = false }) {
     const dialogo = $('#dialogo');
     if (!dialogo || typeof dialogo.showModal !== 'function') {
-      return Promise.resolve(window.confirm(`${titulo}\n\n${texto}`));
+      return Promise.resolve(window.confirm(g(`${titulo}\n\n${texto}`)));
     }
-    $('#dialogo-titulo').textContent = titulo;
-    $('#dialogo-texto').textContent = texto;
+    $('#dialogo-titulo').textContent = g(titulo);
+    $('#dialogo-texto').textContent = g(texto);
     const botaoOk = $('#dialogo-ok');
     botaoOk.textContent = ok;
     botaoOk.className = 'botao ' + (perigo ? 'botao-perigo' : 'botao-primario');
@@ -1842,6 +1857,7 @@
       return;
     }
     if (est && typeof est === 'object') estado.servidor = est;
+    aplicarGenero();
     mostrarApp();
   }
 
@@ -1907,6 +1923,19 @@
     return h('div', { class: 'linha-caminho' }, texto, botao);
   }
 
+  // Quem o diário conta: ela ou ele. Muda os textos das telas e o que as regras entendem.
+  function escolhaDeGenero(id, atual, aoMudar) {
+    return h('fieldset', null, h('legend', null, 'Quem você quer conhecer?'),
+      h('div', { class: 'grade-2' }, [['ela', 'Ela'], ['ele', 'Ele']].map(([valor, rotulo]) => h('label', { class: 'opcao-linha', for: `${id}-${valor}` },
+        h('input', { type: 'radio', id: `${id}-${valor}`, name: id, value: valor, checked: atual === valor, onchange: () => aoMudar(valor) }),
+        rotulo))));
+  }
+
+  // Os textos fixos do index.html que falam da pessoa (menu), depois de abrir o diário ou trocar o ajuste.
+  function aplicarGenero() {
+    document.querySelectorAll('[data-texto]').forEach((el) => { el.textContent = g(el.dataset.texto); });
+  }
+
   function telaPrimeiroUso() {
     const copias = estado.servidor && estado.servidor.copias_anteriores;
     const erro = h('p', { class: 'erro-campo', id: 'pu-erro', role: 'alert' });
@@ -1921,16 +1950,24 @@
     const inicio = h('input', { id: 'pu-inicio', type: 'date', max: hojeIso() });
     const botao = h('button', { type: 'submit', class: 'botao botao-primario botao-grande botao-largo' }, 'Começar 💙');
 
+    const sobre = h('fieldset');
+    const desenharSobre = () => {
+      limpar(sobre);
+      inserir(sobre, h('legend', null, 'Sobre {ela} (opcional)'),
+        campo('Nome {dela}', nome),
+        h('div', { class: 'grade-2' }, campo('Aniversário {dela}', aniversario), campo('Início do namoro', inicio)));
+    };
+    desenharSobre();
+
     const form = h('form', { class: 'form-portao', novalidate: true },
+      escolhaDeGenero('pu-genero', estado.generoNovo, (valor) => { estado.generoNovo = valor; desenharSobre(); }),
       h('fieldset', null, h('legend', null, 'Crie o seu PIN'),
-        campo('PIN', pin, `Pelo menos ${PIN_MINIMO} caracteres. Uma frase curta é mais segura e fácil de lembrar, como “pizza de sexta com ela”. Sequências (123456), repetições e PINs comuns não são aceitos; só números, a partir de ${DIGITOS_MINIMOS} dígitos.`),
+        campo('PIN', pin, `Pelo menos ${PIN_MINIMO} caracteres. Uma frase curta é mais segura e fácil de lembrar, como “pizza de sexta a dois”. Sequências (123456), repetições e PINs comuns não são aceitos; só números, a partir de ${DIGITOS_MINIMOS} dígitos.`),
         campo('Repita o PIN', pin2),
         h('label', { class: 'opcao-linha', for: 'pu-mostrar' }, mostrar, ' Mostrar o que estou digitando'),
         h('p', { class: 'nota-importante' }, 'Não existe “esqueci o PIN”: sem ele, ninguém abre os dados, nem você. Guarde num lugar seguro.'),
         h('p', { class: 'sutil' }, AVISO_NAO_SALVAR_PIN)),
-      h('fieldset', null, h('legend', null, 'Sobre ela (opcional)'),
-        campo('Nome dela', nome),
-        h('div', { class: 'grade-2' }, campo('Aniversário dela', aniversario), campo('Início do namoro', inicio))),
+      sobre,
       erro, botao);
 
     form.addEventListener('submit', async (e) => {
@@ -1961,7 +1998,7 @@
         });
         if (!seguir) return;
       }
-      const corpo = { pin: pin.value };
+      const corpo = { pin: pin.value, genero: estado.generoNovo };
       if (nome.value.trim()) corpo.nome_dela = nome.value.trim();
       if (aniversario.value) corpo.aniversario_dela = aniversario.value;
       if (inicio.value) corpo.inicio_namoro = inicio.value;
@@ -1978,7 +2015,7 @@
           pedirArmazenamentoPersistente();      // que o navegador não apague o diário para liberar espaço
         }
         await entrar();
-        avisar('Tudo pronto. Bem-vindo ao Entre Nós 💙');
+        avisar('Tudo pronto. Boas-vindas ao Entre Nós 💙');
       } catch (erroApi) {
         if (erroApi.status === 409) {
           telaBloqueio(`${capitalizar(aqui())} já tem um Entre Nós configurado. Use o seu PIN.`);
@@ -2021,8 +2058,8 @@
 
     mostrarPortao(h('div', { class: 'portao-cartao cartao' },
       marca(),
-      h('h1', null, 'Bem-vindo ao Entre Nós'),
-      h('p', null, 'Um cantinho para guardar o que importa para ela: o que ela conta, do que gosta, as pessoas e as datas da vida dela. Para você lembrar e cuidar melhor.'),
+      h('h1', null, 'Boas-vindas ao Entre Nós'),
+      h('p', null, 'Um cantinho para guardar o que importa para quem você quer conhecer melhor: o que a pessoa conta, do que gosta, a família, os amigos e as datas. Para você lembrar e cuidar melhor.'),
       h('ul', { class: 'garantias' },
         h('li', null, h('span', { 'aria-hidden': 'true' }, '🔒 '), `Tudo fica ${aqui()}, criptografado.`),
         h('li', null, h('span', { 'aria-hidden': 'true' }, '🙈 '), noNavegador()
@@ -2205,7 +2242,7 @@
           h('li', null, h('span', { 'aria-hidden': 'true' }, '📖 '), `${registros} ${plural(registros, 'registro', 'registros')}`),
           periodo ? h('li', null, h('span', { 'aria-hidden': 'true' }, '📅 '), periodo) : null,
           h('li', null, h('span', { 'aria-hidden': 'true' }, '👥 '), pessoas > 0
-            ? `${pessoas} ${plural(pessoas, 'pessoa', 'pessoas')} da vida dela`
+            ? `${pessoas} ${plural(pessoas, 'pessoa', 'pessoas')} da vida {dela}`
             : 'nenhuma pessoa cadastrada'))
         : null,
       h('p', { class: 'nota-cuidado' }, noNavegador()
@@ -2518,7 +2555,7 @@
           ids.length ? h('p', { class: 'links-registros' }, ids.map((rid, i) => [i ? ' · ' : '',
             linkRegistro(rid, ids.length > 1 ? `ver registro (${i + 1} de ${ids.length})` : 'ver o registro')])) : null)
         : null,
-      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece ela é você.'));
+      h('p', { class: 'sutil possibilidade' }, 'É só uma possibilidade: quem conhece {ela} é você.'));
   }
 
   function cartaoAlerta(a, grupo, ul) {
@@ -2584,7 +2621,7 @@
     const texto = h('textarea', {
       id: 'reg-texto', rows: '9', required: true, 'aria-describedby': 'reg-erro',
       'aria-keyshortcuts': 'Control+Enter',
-      placeholder: 'Ex.: Ela disse que adora tulipas. A apresentação dela é dia 20 e ela está nervosa com isso.',
+      placeholder: 'Ex.: {Ela} disse que adora tulipas. A apresentação {dela} é dia 20 e {ela} está nervos{a} com isso.',
       value: r.texto,
       oninput: (e) => { r.texto = e.target.value; erro.textContent = ''; },
     });
@@ -2599,7 +2636,7 @@
     });
     const humor = h('input', {
       id: 'reg-humor', type: 'text', list: 'lista-humores', value: r.humor, maxlength: '80',
-      placeholder: 'animada, cansada, preocupada…',
+      placeholder: 'animad{a}, cansad{a}, preocupad{a}…',
       oninput: (e) => { r.humor = e.target.value; },
     });
     // Sem ✨: quem organiza aqui são as regras (o ✨ é só dos botões que chamam a IA, seção 17.7).
@@ -2640,14 +2677,14 @@
 
     const form = h('form', { class: 'cartao form-registro', novalidate: true, onsubmit: (e) => { e.preventDefault(); organizar(); } },
       modosDoRegistrar(),
-      campo('O que ela te contou?', texto),
+      campo('O que {ela} te contou?', texto),
       erro,
       h('div', { class: 'campo campo-data' }, h('label', { for: 'reg-data' }, 'Quando foi?'), data),
       caixaPrivado('reg-privado', r.privado, (marcado) => { r.privado = marcado; }),
       h('details', { class: 'mais-detalhes', open: Boolean(r.contexto || r.humor) },
         h('summary', null, 'Mais detalhes (opcional)'),
         campo('Onde ou como vocês conversaram', contexto),
-        campo('Como ela estava', humor)),
+        campo('Como {ela} estava', humor)),
       h('div', { class: 'acoes' }, botao,
         acoesRegistrar.map((a) => botaoAcaoRegistrar(a, main, atual)),
         h('span', { class: 'sutil atalho' }, 'ou Ctrl+Enter')));
@@ -2680,7 +2717,7 @@
       h('section', { class: 'cartao dicas', 'aria-labelledby': 'dicas-titulo' },
         h('h2', { id: 'dicas-titulo' }, 'Dicas'),
         h('ul', null,
-          h('li', null, '“Ela disse que…” vira ', selo('confirmado'), '.'),
+          h('li', null, '“{Ela} disse que…” vira ', selo('confirmado'), '.'),
           h('li', null, 'O que você viu ou percebeu vira ', selo('observado'), '.'),
           h('li', null, '“Acho que…” vira ', selo('inferencia'), ', e só você pode confirmar depois.'),
           h('li', null, 'Datas como “dia 20”, “sexta que vem” ou “em novembro” viram lembretes.'))));
@@ -2943,7 +2980,7 @@
     }
     if (rev.pessoas.length) {
       inserir(main, secao('👥 Pessoas citadas',
-        h('p', { class: 'sutil' }, 'Confira o nome e a relação com ela. Pessoas novas entram em “Conhecendo Ela”.'),
+        h('p', { class: 'sutil' }, 'Confira o nome e a relação com {ela}. Pessoas novas entram em “Conhecendo {Ela}”.'),
         h('ul', { class: 'lista-cartoes' }, rev.pessoas.map((p) => cartaoRevisaoPessoa(p, rev)))));
     }
     if (rev.relacoes.length) {
@@ -3297,7 +3334,7 @@
 
   function opcoesPessoaItem(rev) {
     const nomeDela = estado.config && estado.config.nome_dela;
-    const opcoes = [{ v: '', rotulo: nomeDela ? `Ela (${nomeDela})` : 'Ela', pessoa: null, pessoa_id: null, chaves: [] }];
+    const opcoes = [{ v: '', rotulo: nomeDela ? `{Ela} (${nomeDela})` : '{Ela}', pessoa: null, pessoa_id: null, chaves: [] }];
     const usados = new Set();
     for (const p of rev.pessoas) {
       if (p._ignorar || !rotuloPessoa(p)) continue;
@@ -3415,7 +3452,7 @@
             oninput: (e) => { p.nome = e.target.value.trim() || null; },
             onchange: aoMudarNome,
           })),
-          campo('Relação com ela', h('input', {
+          campo('Relação com {ela}', h('input', {
             id: idRel, type: 'text', list: 'lista-relacoes', value: p.relacao || '', autocomplete: 'off', maxlength: '80',
             oninput: (e) => { p.relacao = e.target.value.trim() || null; },
             onchange: aoMudarNome,
@@ -3635,7 +3672,7 @@
 
   async function telaEla(main, partes, atual) {
     // As abas do núcleo e, depois, as dos recursos (registrarAbaEla, seção 20.0).
-    const abas = [...ABAS_ELA, ...abasEla];
+    const abas = [...ABAS_ELA, ...abasEla].filter((a) => a.id !== 'ciclo' || !sobreEle());
     const aba = abas.some((a) => a.id === partes[0]) ? partes[0] : 'pessoas';
     inserir(main, carregando());
     const [perfil, cadastro] = await Promise.all([
@@ -3680,7 +3717,7 @@
       }
     }
     const barra = h('div', {
-      class: 'abas', role: 'tablist', 'aria-label': 'Seções de Conhecendo Ela',
+      class: 'abas', role: 'tablist', 'aria-label': 'Seções de Conhecendo {Ela}',
       onkeydown: (e) => {
         const i = botoes.indexOf(document.activeElement);
         if (i < 0) return;
@@ -3711,10 +3748,10 @@
       chips.push(h('li', { class: 'chip-info' }, h('span', { 'aria-hidden': 'true' }, '💑 '), `Juntos desde ${dataBr(ela.inicio_namoro)}${tempo}`));
     }
     return h('header', { class: 'cabeca' },
-      h('h1', { tabindex: '-1' }, h('span', { class: 'h1-icone', 'aria-hidden': 'true' }, '🌷 '), nome ? `Conhecendo ${nome}` : 'Conhecendo Ela'),
+      h('h1', { tabindex: '-1' }, h('span', { class: 'h1-icone', 'aria-hidden': 'true' }, '🌷 '), nome ? `Conhecendo ${nome}` : 'Conhecendo {Ela}'),
       chips.length
         ? h('ul', { class: 'chips-info' }, chips)
-        : h('p', { class: 'sutil' }, 'Conte o nome e as datas dela em ', h('a', { href: '#ajustes' }, 'Ajustes'), '.'));
+        : h('p', { class: 'sutil' }, 'Conte o nome e as datas {dela} em ', h('a', { href: '#ajustes' }, 'Ajustes'), '.'));
   }
 
   function painelPessoas(pessoas) {
@@ -3736,7 +3773,7 @@
     });
     inserir(caixa, h('div', { class: 'barra-acoes' }, botaoNova), cartaoNova);
     if (!pessoas.length) {
-      inserir(caixa, estadoVazio('Ninguém por aqui ainda. Quando você registrar algo sobre a família ou os amigos dela, eles aparecem aqui.', true));
+      inserir(caixa, estadoVazio('Ninguém por aqui ainda. Quando você registrar algo sobre a família ou os amigos {dela}, eles aparecem aqui.', true));
     } else {
       inserir(caixa, h('ul', { class: 'lista-cartoes' }, pessoas.map(cartaoPessoa)));
     }
@@ -3752,7 +3789,7 @@
     const erro = h('p', { class: 'erro-campo', role: 'alert' });
     const salvar = h('button', { type: 'submit', class: 'botao botao-primario' }, 'Salvar');
     const form = h('form', { class: 'form-pessoa', novalidate: true },
-      h('div', { class: 'grade-2' }, campo('Nome', nome), campo('Relação com ela', relacao)),
+      h('div', { class: 'grade-2' }, campo('Nome', nome), campo('Relação com {ela}', relacao)),
       campo('Apelidos', apelidos, 'Separe por vírgula. Ex.: Mari, Nana'),
       campo('Aniversário', aniversario),
       campo('Observações', observacoes),
@@ -3770,7 +3807,7 @@
         aniversario: aniversario.value || null,
       };
       if (!dados.nome && !dados.relacao) {
-        erro.textContent = 'Informe pelo menos o nome ou a relação com ela.';
+        erro.textContent = g('Informe pelo menos o nome ou a relação com {ela}.');
         nome.focus();
         return;
       }
@@ -3856,7 +3893,7 @@
     const temAlgo = (grupos) => grupos && GRUPOS_PREFERENCIA.some(([k]) => lista(grupos[k]).length);
     const cats = Object.keys(prefs).filter((c) => temAlgo(prefs[c])).sort(ordemCategoria);
     if (!cats.length) {
-      return estadoVazio('Ainda não sei do que ela gosta. Quando você registrar “ela adora tulipas” ou “ela não come camarão”, aparece aqui.', true);
+      return estadoVazio('Ainda não sei do que {ela} gosta. Quando você registrar “{ela} adora tulipas” ou “{ela} não come camarão”, aparece aqui.', true);
     }
     const idFiltro = novoId('filtro');
     const conteudo = h('div', { class: 'lista-cartoes' });
@@ -3888,7 +3925,7 @@
     const vazio = GRUPOS_COMO_ESTA.every(([k]) => !lista(como[k]).length);
     const nota = h('p', { class: 'nota-cuidado' }, 'Aqui não tem diagnóstico: só o que você registrou, com as palavras de vocês.');
     if (vazio) {
-      return h('div', null, nota, estadoVazio('Nada recente por aqui. Quando ela contar como está se sentindo, aparece aqui.', true));
+      return h('div', null, nota, estadoVazio('Nada recente por aqui. Quando {ela} contar como está se sentindo, aparece aqui.', true));
     }
     return h('div', null, nota, GRUPOS_COMO_ESTA.map(([k, emoji, titulo]) => {
       const id = novoId('como');
@@ -3913,7 +3950,7 @@
       .filter((e) => e && typeof e.data === 'string')
       .sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
     if (!eventos.length) {
-      inserir(main, estadoVazio('Nenhuma data por aqui ainda. Quando ela contar de um aniversário, uma prova ou uma viagem, a data aparece aqui.', true));
+      inserir(main, estadoVazio('Nenhuma data por aqui ainda. Quando {ela} contar de um aniversário, uma prova ou uma viagem, a data aparece aqui.', true));
     } else {
       let mesAtual = null;
       let ul = null;
@@ -4006,7 +4043,7 @@
   async function telaBuscar(main, _partes, atual) {
     const entrada = h('input', {
       id: 'busca-q', type: 'search', autocomplete: 'off', maxlength: '300',
-      placeholder: 'Ex.: qual a comida que ela mais gosta?',
+      placeholder: 'Ex.: qual a comida que {ela} mais gosta?',
       value: estado.busca ? estado.busca.pergunta : '',
     });
     const botao = h('button', { type: 'submit', class: 'botao botao-primario' }, 'Buscar');
@@ -4042,7 +4079,7 @@
     h('div', { class: 'linha-busca' }, entrada, botao));
     const exemplos = h('div', { class: 'exemplos' },
       h('p', { class: 'sutil', id: 'exemplos-titulo' }, 'Experimente perguntar:'),
-      h('ul', { class: 'chips', 'aria-labelledby': 'exemplos-titulo' }, EXEMPLOS_BUSCA.map((q) => h('li', null,
+      h('ul', { class: 'chips', 'aria-labelledby': 'exemplos-titulo' }, EXEMPLOS_BUSCA.map(g).map((q) => h('li', null,
         h('button', {
           type: 'button', class: 'chip chip-botao',
           onclick: () => { entrada.value = q; buscar(q); },
@@ -4060,7 +4097,7 @@
       h('p', { class: 'resposta-texto' }, r.texto || 'Não encontrei essa informação.'),
       encontrados.length
         ? h('ul', { class: 'lista-encontrados' }, encontrados.map(linhaEncontrado))
-        : h('p', { class: 'sutil' }, 'Tente com outras palavras, ou registre algo sobre isso quando ela comentar.')),
+        : h('p', { class: 'sutil' }, 'Tente com outras palavras, ou registre algo sobre isso quando {ela} comentar.')),
     busca && busca.resposta === r ? blocoPerguntarIA(busca) : null,
     encontrados.length ? legendaSelos() : null);
   }
@@ -4278,7 +4315,7 @@
         h('p', { class: 'texto-livre texto-registro' }, reg.texto || ''),
         reg.contexto || reg.humor ? h('ul', { class: 'chips-info' },
           reg.contexto ? h('li', { class: 'chip-info' }, h('span', { 'aria-hidden': 'true' }, '📍 '), reg.contexto) : null,
-          reg.humor ? h('li', { class: 'chip-info' }, h('span', { 'aria-hidden': 'true' }, '🙂 '), `Ela estava: ${reg.humor}`) : null) : null),
+          reg.humor ? h('li', { class: 'chip-info' }, h('span', { 'aria-hidden': 'true' }, '🙂 '), `{Ela} estava: ${reg.humor}`) : null) : null),
       h('div', { class: 'cartao cartao-privado' }, caixaPrivado(novoId('det-privado'), Boolean(reg.privado), marcarPrivado,
         reg.fora_da_ia === true ? 'Este registro fica 🔒 fora da IA: ele tem informações que nunca vão para a IA.' : null)),
       secao('O que foi organizado', itens.length
@@ -4497,20 +4534,28 @@
     const nome = h('input', { id: 'aj-nome', type: 'text', value: c.nome_dela || '', autocomplete: 'off', maxlength: '80' });
     const aniversario = h('input', { id: 'aj-aniversario', type: 'date', value: c.aniversario_dela || '' });
     const inicio = h('input', { id: 'aj-inicio', type: 'date', value: c.inicio_namoro || '' });
+    let genero = c.genero === 'ele' ? 'ele' : 'ela';
     const form = h('form', { novalidate: true },
-      campo('Nome dela', nome),
-      h('div', { class: 'grade-2' }, campo('Aniversário dela', aniversario), campo('Início do namoro', inicio)),
+      escolhaDeGenero('aj-genero', genero, (valor) => { genero = valor; }),
+      campo('Nome {dela}', nome),
+      h('div', { class: 'grade-2' }, campo('Aniversário {dela}', aniversario), campo('Início do namoro', inicio)),
       h('div', { class: 'acoes' }, h('button', { type: 'submit', class: 'botao botao-primario' }, 'Salvar')));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      await salvarConfig({
+      const mudou = genero !== (sobreEle() ? 'ele' : 'ela');
+      const salvo = await salvarConfig({
+        genero,
         nome_dela: nome.value.trim() || null,
         aniversario_dela: aniversario.value || null,
         inicio_namoro: inicio.value || null,
-      }, 'Dados dela salvos.');
+      }, 'Salvo.');
+      if (salvo && mudou) {
+        aplicarGenero();
+        rotear();
+      }
     });
     return h('section', { class: 'cartao', 'aria-labelledby': 'aj-ela' },
-      h('h2', { id: 'aj-ela' }, '🌷 Sobre ela'), form);
+      h('h2', { id: 'aj-ela' }, '🌷 Sobre {ela}'), form);
   }
 
   function secaoRegistro(c) {
@@ -5043,7 +5088,7 @@
     const nomesCompletadas = nomesDaPrevia(lista(det.completadas).map(textoCompletada).filter(Boolean), 5);
     // Pessoa que vai entrar como nova com o mesmo nome de alguém daqui: talvez seja a mesma.
     const homonimos = novas.filter((x) => typeof x.parecida_com === 'string' && x.parecida_com)
-      .map((x) => `${x.rotulo} vai entrar como pessoa nova, e você já tem ${x.parecida_com}. Se for a mesma pessoa, cancele, deixe a relação igual à do arquivo (em Conhecendo Ela → Pessoas) e veja a prévia de novo.`);
+      .map((x) => `${x.rotulo} vai entrar como pessoa nova, e você já tem ${x.parecida_com}. Se for a mesma pessoa, cancele, deixe a relação igual à do arquivo (em Conhecendo {Ela} → Pessoas) e veja a prévia de novo.`);
     const avisos = [...homonimos, ...lista(p.avisos).filter((a) => typeof a === 'string' && a.trim())];
     // O que cada recurso junta (seção 20.0): {novos, texto} vindo do `importar` dele.
     const { textos: textosRecursos, novos: novosRecursos } = resumoDosRecursos(p);
@@ -6664,7 +6709,7 @@
 
     document.body.append(
       h('datalist', { id: 'lista-relacoes' }, RELACOES_SUGERIDAS.map((r) => h('option', { value: r }))),
-      h('datalist', { id: 'lista-humores' }, HUMORES.map((r) => h('option', { value: r }))));
+      h('datalist', { id: 'lista-humores' }, HUMORES.map((r) => h('option', { value: g(r) }))));
 
     window.addEventListener('hashchange', () => rotear());
 
@@ -6835,6 +6880,8 @@
   window.EntreNos = Object.freeze({
     api,
     h,
+    g,
+    sobreEle,
     selo,
     navegar: irPara,
     registrarTela,

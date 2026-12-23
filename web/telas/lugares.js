@@ -33,9 +33,9 @@
     passeio: ['Passeio', '📍'],
     outro: ['Outro', '📍'],
   };
-  const QUEM_QUER = { ela: 'Ela quer', nos: 'Vocês querem', eu: 'Ideia sua' };
-  const OPINIOES = { 1: ['💚', 'Ela gostou'], '-1': ['💔', 'Ela não gostou'], '': ['❔', 'Ainda não sei'] };
-  const POSSIBILIDADE = 'É só uma possibilidade: quem conhece ela é você.';
+  const QUEM_QUER = { ela: '{Ela} quer', nos: 'Vocês querem', eu: 'Ideia sua' };
+  const OPINIOES = { 1: ['💚', '{Ela} gostou'], '-1': ['💔', '{Ela} não gostou'], '': ['❔', 'Ainda não sei'] };
+  const POSSIBILIDADE = 'É só uma possibilidade: quem conhece {ela} é você.';
   const SEM_SUGESTAO = {
     dispensada: 'Você deixou a sugestão desta semana para depois. Na semana que vem pode aparecer outra.',
     saiu: 'Vocês já saíram esta semana. 💙 A próxima sugestão vem na semana que vem.',
@@ -116,8 +116,8 @@
     const atual = valor === 1 || valor === -1 ? String(valor) : '';
     return h('select', { id, class: 'select-pequeno', value: atual },
       h('option', { value: '' }, 'Ainda não sei'),
-      h('option', { value: '1' }, 'Ela gostou'),
-      h('option', { value: '-1' }, 'Ela não gostou'));
+      h('option', { value: '1' }, '{Ela} gostou'),
+      h('option', { value: '-1' }, '{Ela} não gostou'));
   }
 
   function valorOpiniao(texto) {
@@ -160,7 +160,7 @@
       U.limpar(painel);
       if (dados.vazio) {
         U.anexar(painel,
-          U.estadoVazio('Ainda não há lugares. Quando você registrar “fomos no Coco Bambu e ela amou” ou “ela quer conhecer o Beco do Batman”, eles aparecem aqui.', true));
+          U.estadoVazio('Ainda não há lugares. Quando você registrar “fomos no Coco Bambu e {ela} amou” ou “{ela} quer conhecer o Beco do Batman”, eles aparecem aqui.', true));
         return;
       }
       const tipos = Object.keys(dados.contagem_tipos || {}).filter((t) => TIPOS[t]);
@@ -317,7 +317,7 @@
           if (ok) agir(tirar, () => api('DELETE', `/lugares/mencoes/${encodeURIComponent(String(m.id))}`), 'Pronto.', recarregar);
         });
         const extra = [];
-        if (m.reacao) extra.push(h('p', { class: 'sutil' }, `Reação dela: “${m.reacao}”`));
+        if (m.reacao) extra.push(h('p', { class: 'sutil' }, `Reação {dela}: “${m.reacao}”`));
         else if (m.reservado && !m.trecho) extra.push(h('p', { class: 'sutil' }, 'Reação reservada (abra o registro para ver).'));
         if (lista(m.ressalvas).length) extra.push(h('p', { class: 'sutil' }, `Ressalvas: ${lista(m.ressalvas).join(', ')}`));
         if (m.data) extra.push(h('p', { class: 'sutil' }, `📅 ${U.dataBr(m.data)}${m.data_expressao ? ` (“${m.data_expressao}”)` : ''}`));
@@ -330,11 +330,11 @@
   // ---------------------------------------------------------------- ela quer conhecer
 
   function secaoQuerConhecer(itens, recarregar) {
-    return U.secao('✨ Ela quer conhecer (e vocês querem ir)',
-      h('p', { class: 'sutil' }, 'Primeiro o que ela mesma quer, o que ela disse com as palavras dela, o que apareceu mais vezes ou há pouco e o que combina com o que ela gosta. Cada um mostra o porquê.'),
+    return U.secao('✨ {Ela} quer conhecer (e vocês querem ir)',
+      h('p', { class: 'sutil' }, 'Primeiro o que {ela} mesm{a} quer, o que {ela} disse com as palavras {dela}, o que apareceu mais vezes ou há pouco e o que combina com o que {ela} gosta. Cada um mostra o porquê.'),
       itens.length
         ? h('ul', { class: 'lista-cartoes' }, itens.map((l) => cartaoQuer(l, recarregar)))
-        : U.vazioPequeno('Nada por aqui ainda. Quando ela comentar que quer conhecer um lugar, ele aparece aqui.'));
+        : U.vazioPequeno('Nada por aqui ainda. Quando {ela} comentar que quer conhecer um lugar, ele aparece aqui.'));
   }
 
   function cartaoQuer(l, recarregar) {
@@ -368,9 +368,9 @@
       || (filtros.opiniao === 'gostou' && l.opiniao === 1)
       || (filtros.opiniao === 'nao_gostou' && l.opiniao === -1)
       || (filtros.opiniao === 'sem' && l.opiniao !== 1 && l.opiniao !== -1);
-    const opcoes = [['todos', 'Todos'], ['gostou', '💚 Ela gostou'], ['nao_gostou', '💔 Não gostou'], ['sem', '❔ Sem opinião']];
+    const opcoes = [['todos', 'Todos'], ['gostou', '💚 {Ela} gostou'], ['nao_gostou', '💔 Não gostou'], ['sem', '❔ Sem opinião']];
     // A barra é desenhada de novo com a lista: o foco volta ao botão tocado (quem usa teclado não o perde).
-    const barra = itens.length > 1 ? h('div', { class: 'opcoes', role: 'group', 'aria-label': 'Mostrar pela opinião dela' },
+    const barra = itens.length > 1 ? h('div', { class: 'opcoes', role: 'group', 'aria-label': 'Mostrar pela opinião {dela}' },
       opcoes.map(([valor, texto]) => h('button', {
         type: 'button', class: 'botao botao-escolha botao-pequeno', 'aria-pressed': String(filtros.opiniao === valor),
         'data-filtro-opiniao': valor,
@@ -384,11 +384,11 @@
         },
       }, texto))) : null;
     const mostrados = itens.filter(passa);
-    return U.secao('📍 Lugares de vocês (e os que ela conhece)',
+    return U.secao('📍 Lugares de vocês (e os que {ela} conhece)',
       barra,
       mostrados.length
         ? h('ul', { class: 'lista-cartoes' }, mostrados.map((l) => cartaoFomos(l, recarregar)))
-        : U.vazioPequeno(itens.length ? 'Nenhum lugar com essa opinião.' : 'Quando você registrar um lugar onde vocês foram, ele aparece aqui com a reação dela.'));
+        : U.vazioPequeno(itens.length ? 'Nenhum lugar com essa opinião.' : 'Quando você registrar um lugar onde vocês foram, ele aparece aqui com a reação {dela}.'));
   }
 
   function cartaoFomos(l, recarregar) {
@@ -408,10 +408,10 @@
     const naoFomos = h('button', { type: 'button', class: 'botao botao-texto' }, '↩️ Ainda não fomos');
     naoFomos.addEventListener('click', () => agir(naoFomos,
       () => api('PATCH', caminhoLugar(l.id), { status: 'queremos_ir' }), 'Voltou para a lista de lugares para ir.', recarregar));
-    const chips = [chip(rotulo, emoji), chip(l.juntos ? 'Vocês foram' : 'Ela conhece', l.juntos ? '💑' : '🙋‍♀️'),
+    const chips = [chip(rotulo, emoji), chip(l.juntos ? 'Vocês foram' : '{Ela} conhece', l.juntos ? '💑' : E.sobreEle() ? '🙋‍♂️' : '🙋‍♀️'),
       chipOpiniao(l.opiniao)];
     if (l.cidade) chips.push(chip(l.cidade, '🏙️'));
-    if (l.quer_voltar) chips.push(chip('Ela quer voltar', '🔁', 'chip chip-confirmado'));
+    if (l.quer_voltar) chips.push(chip('{Ela} quer voltar', '🔁', 'chip chip-confirmado'));
     if (l.visitas > 1) chips.push(chip(`${l.visitas} idas`, '🗓️'));
     const quando = l.ultima_visita
       ? `Última ida: ${U.dataBr(l.ultima_visita)}${l.ultima_visita_quando ? ` (${l.ultima_visita_quando})` : ''}`
@@ -420,12 +420,12 @@
       h('div', { class: 'entrada-topo' }, selo(l.certeza), h('h3', { class: 'entrada-texto' }, capitalizar(l.nome))),
       h('ul', { class: 'chips', 'aria-label': 'Sobre o lugar' }, chips),
       quando ? h('p', { class: 'sutil' }, quando) : null,
-      lista(l.ressalvas).length ? h('p', { class: 'nota-cuidado' }, `Ressalvas dela: ${lista(l.ressalvas).join(', ')}`) : null,
+      lista(l.ressalvas).length ? h('p', { class: 'nota-cuidado' }, `Ressalvas {dela}: ${lista(l.ressalvas).join(', ')}`) : null,
       lista(l.reacoes).length ? h('ul', { class: 'lista-entradas' }, lista(l.reacoes).slice(0, 2).map((r) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, selo(r.certeza), h('span', { class: 'entrada-texto' }, `“${r.texto}”`)),
         rodapeOrigem(r)))) : null,
       deOndeVeio(l, recarregar),
-      h('div', { class: 'campo campo-linha' }, h('label', { for: idOpiniao }, 'O que ela achou?'), opiniao, salvarOpiniao),
+      h('div', { class: 'campo campo-linha' }, h('label', { for: idOpiniao }, 'O que {ela} achou?'), opiniao, salvarOpiniao),
       h('div', { class: 'acoes' }, corrigir.abrir, naoFomos, botaoApagar(l, recarregar)),
       corrigir.form);
   }
@@ -435,7 +435,7 @@
   function secaoEvitar(lugares, pistas, recarregar) {
     if (!lugares.length && !pistas.length) return null;
     return U.secao('🙅 Melhor evitar',
-      h('p', { class: 'sutil' }, 'Lugares que ela disse que não quer e o que ela não curte (ou não pode) — com o que você registrou.'),
+      h('p', { class: 'sutil' }, 'Lugares que {ela} disse que não quer e o que {ela} não curte (ou não pode) — com o que você registrou.'),
       lugares.length ? h('ul', { class: 'lista-cartoes' }, lugares.map((l) => h('li', { class: 'cartao' },
         h('div', { class: 'entrada-topo' }, selo(l.certeza), h('h3', { class: 'entrada-texto' }, capitalizar(l.nome))),
         l.excluido ? h('p', { class: 'nota-cuidado' }, capitalizar(l.excluido) + '.') : null,
@@ -449,7 +449,7 @@
 
   function secaoPistas(pistas) {
     if (!pistas.length) return null;
-    return U.secao('💡 Pistas do que ela curte',
+    return U.secao('💡 Pistas do que {ela} curte',
       h('p', { class: 'sutil' }, 'Do que você já registrou sobre lugares e viagens. Ajuda a escolher quando surgir a ocasião.'),
       h('ul', { class: 'lista-entradas' }, pistas.map((p) => h('li', { class: 'entrada' },
         h('div', { class: 'entrada-topo' }, selo(p.certeza), h('span', { class: 'entrada-texto' }, p.texto || p.alvo || '')),
@@ -495,16 +495,16 @@
   function resumoDoLugar(e) {
     const nome = e.nome || '…';
     let base;
-    if (e.mencao === 'visita') base = e.quem === 'ela' ? `Ela foi: ${nome}` : `Vocês foram: ${nome}`;
+    if (e.mencao === 'visita') base = e.quem === 'ela' ? `{Ela} foi: ${nome}` : `Vocês foram: ${nome}`;
     else if (e.mencao === 'vontade') {
-      if (e.quem === 'ela') base = `Ela quer ${e.voltar ? 'voltar' : (e.generico ? 'ir' : 'conhecer')}: ${nome}`;
+      if (e.quem === 'ela') base = `{Ela} quer ${e.voltar ? 'voltar' : (e.generico ? 'ir' : 'conhecer')}: ${nome}`;
       else if (e.quem === 'nos') base = `Vocês querem ${e.voltar ? 'voltar' : 'ir'}: ${nome}`;
-      else base = `Você quer levar ela: ${nome}`;
+      else base = `Você quer levar {ela}: ${nome}`;
     } else {
-      base = e.opiniao === 1 ? `Ela gosta de: ${nome}` : (e.opiniao === -1 ? `Ela não gosta de: ${nome}` : `Ela comentou: ${nome}`);
+      base = e.opiniao === 1 ? `{Ela} gosta de: ${nome}` : (e.opiniao === -1 ? `{Ela} não gosta de: ${nome}` : `{Ela} comentou: ${nome}`);
     }
     if (e.cidade && !U.normalizar(nome).includes(U.normalizar(e.cidade))) base += ` (${e.cidade})`;
-    if (e.mencao === 'visita' && (e.opiniao === 1 || e.opiniao === -1)) base += e.opiniao === 1 ? ' — ela gostou' : ' — ela não gostou';
+    if (e.mencao === 'visita' && (e.opiniao === 1 || e.opiniao === -1)) base += e.opiniao === 1 ? ' — {ela} gostou' : ' — {ela} não gostou';
     if (e.data && e.mencao === 'vontade') base += ` — ${U.diaMes(e.data)}`;
     return base;
   }
@@ -513,7 +513,7 @@
     if (e.tipo !== 'lugar') return null;
     const resumo = h('p', { class: 'extra-resumo' }, e.resumo || resumoDoLugar(e));
     const atualizar = () => {
-      e.resumo = resumoDoLugar(e);
+      e.resumo = E.g(resumoDoLugar(e));
       resumo.textContent = e.resumo;
     };
     const ids = { nome: U.novoId('lg-r-nome'), tipo: U.novoId('lg-r-tipo'), cidade: U.novoId('lg-r-cidade'),
@@ -529,9 +529,9 @@
       oninput: (ev) => { e.cidade = ev.target.value.trim() || null; atualizar(); },
     });
     const opiniao = selectOpiniao(ids.opiniao, e.opiniao);
-    const campoOpiniao = U.campo('O que ela achou', opiniao);
+    const campoOpiniao = U.campo('O que {ela} achou', opiniao);
     const status = h('select', { id: ids.status, class: 'select-pequeno', value: e.status === 'queremos_ir' ? 'queremos_ir' : 'fomos' },
-      h('option', { value: 'fomos' }, e.quem === 'ela' && e.mencao !== 'vontade' ? 'Ela já foi / conhece' : 'Vocês já foram'),
+      h('option', { value: 'fomos' }, e.quem === 'ela' && e.mencao !== 'vontade' ? '{Ela} já foi / conhece' : 'Vocês já foram'),
       h('option', { value: 'queremos_ir' }, 'Ainda vão (querem ir)'));
     const mostrarOpiniao = () => { campoOpiniao.hidden = e.status === 'queremos_ir'; };
     status.addEventListener('change', () => {
@@ -553,7 +553,7 @@
     mostrarOpiniao();
     const [, emoji] = tipoDe(e.tipo_lugar);
     const detalhes = [];
-    if (e.reacao) detalhes.push(h('p', { class: 'sutil' }, `Reação dela no texto: “${e.reacao}”`));
+    if (e.reacao) detalhes.push(h('p', { class: 'sutil' }, `Reação {dela} no texto: “${e.reacao}”`));
     if (lista(e.ressalvas).length) detalhes.push(h('p', { class: 'sutil' }, `Ressalvas no texto: ${lista(e.ressalvas).join(', ')}`));
     if (e.data_expressao) detalhes.push(h('p', { class: 'sutil' }, `Quando, pelo texto: “${e.data_expressao}”${e.data ? ` (${U.dataBr(e.data)})` : ''}`));
     if (e.generico) detalhes.push(h('p', { class: 'dica' }, 'É um tipo de lugar, sem nome. Se souber qual é, corrija o nome.'));

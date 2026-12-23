@@ -76,7 +76,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from . import config, recursos
+from . import config, genero, recursos
 from .banco import (DADOS_DE_VERSAO_NOVA, Banco, NaoEncontrado, chave_da_sincronizacao, ler_exportacao,
                     validar_exportacao)
 from .cofre import (Cofre, CofreCorrompido, CofreFechado, CofreMudou, CofreRecebido, PastaSumiu, PinErrado,
@@ -110,6 +110,8 @@ QUAIS_IA = ("principal", "reserva")
 DIAS_CONTEXTO_SUGESTAO = 30          # registros recentes que entram no pedido de sugestão
 MAX_CONTEXTO_SUGESTAO = 40
 
+GENERO_COM_TEXTOS = ("Este diário já tem textos guardados, e a troca mudaria o que você escreveu. Para trocar, exporte o "
+                     "JSON em Ajustes, comece um diário novo com a outra opção e importe o arquivo nele.")
 BLOQUEADO = "O Entre Nós está bloqueado. Digite o PIN para continuar."
 SESSAO_INVALIDA = "Sua sessão não vale mais. Digite o PIN de novo."
 FALHA_INTERNA = "Algo deu errado aqui dentro. Tente de novo; se continuar, feche e abra o Entre Nós."
@@ -805,13 +807,14 @@ class Pedido:
     grupos: tuple[str, ...] = ()
     campos_grandes: tuple[str, ...] = ()         # ver _json_do_corpo
     encerrar: bool = False                       # /api/sair: o transporte desliga depois de responder
+    genero: str = genero.ELA                     # diário sobre ele: o corpo entra já trocado (genero.py)
     _corpo: dict | None = field(default=None, repr=False)
 
     @property
     def corpo(self) -> dict:
         """O JSON do corpo, lido só depois de conferir o token."""
         if self._corpo is None:
-            self._corpo = _json_do_corpo(self.bruto, self.campos_grandes)
+            self._corpo = genero.para_dentro(_json_do_corpo(self.bruto, self.campos_grandes), self.genero)
             self.bruto = b""             # os bytes já viraram o dict: não ficam em dobro na memória
         return self._corpo
 
@@ -856,14 +859,20 @@ class RespostaApi:
     encerrar: bool = False
 
 
-def resposta_de_erro(erro: BaseException) -> RespostaApi:
+def resposta_de_erro(erro: BaseException, de_quem: str = genero.ELA) -> RespostaApi:
     """Qualquer exceção vira a resposta JSON {"erro": "...", ...extras} com o status certo."""
     falha = traduzir_erro(erro)
-    dados = {**falha.extras, "erro": falha.mensagem}
+    dados = genero.para_fora({**falha.extras, "erro": falha.mensagem}, de_quem)
     return RespostaApi(falha.status, dados, dict(falha.cabecalhos), _json_bytes(dados))
 
 
 # ---------------------------------------------------------------- rotas
+
+# Caminhos sem texto do diário no pedido nem na resposta (PIN, chave, arquivos em base64, ajustes da IA):
+# num diário sobre ele, a troca de pronomes (genero.py) não encosta neles.
+_RE_SEM_TROCA = re.compile(
+    r"/api/(?:(?:configurar|desbloquear|pin|restaurar|importar|importar/previa|backup|backup/baixar)$"
+    r"|ia/(?!(?:analisar|busca|sugestao)$)|sync/(?!conflitos))")
 
 PUBLICA = "publica"      # sem token
 SESSAO = "sessao"        # token + banco aberto; roda com a trava do app (um pedido por vez)
@@ -1115,19 +1124,27 @@ class Nucleo:
         assim que o JSON é lido, e um arquivo de 64 MB não fica duas vezes na memória.
         """
         pedido: Pedido | None = None
+        texto_livre = genero.ELA
+        ficha = genero.usar(genero.ELA)
         try:
             self.verificar_inatividade()
+            with self._trava:
+                genero.usar(genero.do_banco(self._banco))
+            if genero.sobre_ele() and not _RE_SEM_TROCA.match(caminho):
+                texto_livre = genero.ELE
             rota, grupos = achar_rota(metodo, caminho)
             limite = self.limite_do_corpo(rota)
             if corpo is not None and len(corpo) > limite:
                 raise ErroHttp(413, mensagem_de_limite(limite))
-            pedido = Pedido(metodo, caminho, _consulta(consulta), bytes(corpo or b""), token, grupos,
-                            campos_grandes=rota.campos_grandes)
+            pedido = Pedido(metodo, caminho, genero.para_dentro(_consulta(consulta), texto_livre), bytes(corpo or b""),
+                            token, grupos, campos_grandes=rota.campos_grandes, genero=texto_livre)
             corpo = None                 # só o pedido guarda os bytes (e os solta depois de ler o JSON)
-            dados = para_json(self.atender(rota, pedido))
+            dados = genero.para_fora(para_json(self.atender(rota, pedido)), texto_livre)
             bruto = _json_bytes(dados)
         except Exception as erro:  # noqa: BLE001 - todo erro vira resposta JSON
-            return resposta_de_erro(erro)
+            return resposta_de_erro(erro, texto_livre)
+        finally:
+            genero.voltar(ficha)
         return RespostaApi(200, dados, {}, bruto, encerrar=pedido.encerrar)
 
     def atender(self, rota: Rota, pedido: Pedido) -> Any:
@@ -1621,7 +1638,7 @@ class Nucleo:
         if problema:
             raise ErroHttp(400, problema)
         valores = {}
-        for chave in ("nome_dela", "inicio_namoro", "aniversario_dela"):
+        for chave in ("genero", "nome_dela", "inicio_namoro", "aniversario_dela"):
             valor = p.corpo.get(chave)
             if valor not in (None, ""):
                 valores[chave] = _nfc(valor) if isinstance(valor, str) else valor
@@ -1963,6 +1980,8 @@ class Nucleo:
         if any(chave_da_sincronizacao(k) for k in p.corpo):
             raise ErroHttp(400, AJUSTES_DA_SINCRONIZACAO)
         campos = {k: (_nfc(v) if isinstance(v, str) else v) for k, v in p.corpo.items()}
+        if "genero" in campos:
+            self._conferir_troca_de_genero(banco, campos["genero"])
         banco.salvar_config(**campos)
         return _config_publica(banco.config())
 
@@ -2059,6 +2078,21 @@ class Nucleo:
         if getattr(banco, "sujo", True) or not self.cofre.existe():
             self._salvar(banco.para_bytes())
             banco.marcar_salvo()
+
+    @staticmethod
+    def _conferir_troca_de_genero(banco: Banco, novo: Any) -> None:
+        """Trocar "ela" por "ele" só vale enquanto nada guardado depende disso: os pronomes dos textos
+        ficam guardados do jeito do gênero de agora, e a troca mudaria o que a pessoa escreveu."""
+        atual = genero.do_banco(banco)
+        if (novo or genero.ELA) == atual or novo not in (None, *genero.GENEROS):      # o inválido: 400 do banco
+            return
+        dados = banco.exportar()
+        for fora in ("config", "historico"):
+            dados.pop(fora, None)
+        trocar = genero.para_dentro if atual == genero.ELA else genero.para_fora
+        dados = para_json(dados)
+        if trocar(dados) != dados:
+            raise ErroHttp(409, GENERO_COM_TEXTOS)
 
     def _exportar(self, p: Pedido, banco: Banco) -> dict:
         dados = banco.exportar()          # já sem chave de IA e sem PIN da IA
@@ -2282,6 +2316,8 @@ class Nucleo:
         p.corpo["json"] = None
         dados = ler_exportacao(texto)
         del texto
+        if genero.sobre_ele():
+            dados = genero.para_dentro(dados)      # a exportação sai como a pessoa escreveu
         return validar_exportacao(dados)
 
     def _importar_previa(self, p: Pedido) -> dict:
